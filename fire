@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>화재안전기준 마스터 (NFPC·NFTC)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #dc2626;
+      --primary-hover: #b91c1c;
+      --primary-soft: #fee2e2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --border: #e2e8f0;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #ef4444;
+      --primary-hover: #dc2626;
+      --primary-soft: rgba(239, 68, 68, 0.18);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.18);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.18);
+      --border: #334155;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .app-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    /* Dashboard */
+    .dashboard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .dash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); }
+    .stat-val { font-size: 1rem; font-weight: 800; margin-top: 2px; }
+    .stat-val.red { color: var(--primary); }
+    .stat-val.green { color: var(--success); }
+
+    /* Category Filter Chips */
+    .filter-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Tabs */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Card base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    /* Quiz */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .quiz-question {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      word-break: keep-all;
+    }
+    .options { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .opt-btn.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 700;
+    }
+    .opt-btn.wrong {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .explanation {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      font-size: 0.86rem;
+      display: none;
+    }
+    .explanation.show { display: block; }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Flashcard 3D */
+    .flash-scene {
+      perspective: 1000px;
+      margin-bottom: 14px;
+    }
+    .flash-card {
+      width: 100%;
+      min-height: 220px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s;
+      cursor: pointer;
+    }
+    .flash-card.flipped { transform: rotateY(180deg); }
+    .flash-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .flash-back {
+      transform: rotateY(180deg);
+      background: var(--surface-alt);
+      border-color: var(--primary);
+    }
+    .flash-hint { font-size: 0.76rem; color: var(--text-muted); margin-top: 14px; }
+    .flash-q { font-size: 1.08rem; font-weight: 800; word-break: keep-all; }
+    .flash-a { font-size: 0.98rem; font-weight: 700; color: var(--primary); word-break: keep-all; white-space: pre-line; }
+
+    /* Search */
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .dict-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .dict-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .dict-title { font-weight: 800; font-size: 0.95rem; }
+    .dict-val { font-size: 0.9rem; color: var(--primary); font-weight: 700; margin-bottom: 4px; }
+    .dict-note { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 16px;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 1.25rem; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">화</div>
+        <div>
+          <h1>화재안전기준 마스터</h1>
+          <p>소방시설관리사 NFPC·NFTC 전용</p>
+        </div>
+      </div>
+      <button class="theme-btn" id="themeBtn" aria-label="테마 전환">🌙</button>
+    </header>
+
+    <div class="dashboard">
+      <div class="dash-top">
+        <span>오늘의 학습 달성률</span>
+        <span id="goalText">0 / 20 문항 (0%)</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="goalFill"></div></div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">정답률</div>
+          <div class="stat-val green" id="accText">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">누적 오답</div>
+          <div class="stat-val red" id="wrongText">0개</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">암기 완료</div>
+          <div class="stat-val" id="memoText">0 / 12</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-scroll" id="categoryFilter">
+      <button class="chip active" data-cat="전체">전체</button>
+      <button class="chip" data-cat="소화설비">소화설비</button>
+      <button class="chip" data-cat="경보설비">경보설비</button>
+      <button class="chip" data-cat="피난구조설비">피난구조설비</button>
+      <button class="chip" data-cat="소화용수·활동설비">소화용수·활동설비</button>
+    </div>
+
+    <!-- Quiz Section -->
+    <section id="sec-quiz" class="section active">
+      <div class="card">
+        <div class="quiz-meta">
+          <span class="badge" id="qCat">소화설비</span>
+          <span id="qCount">1 / 20</span>
+        </div>
+        <div class="quiz-question" id="qText">문제를 불러오는 중...</div>
+        <div class="options" id="qOptions"></div>
+        <div class="explanation" id="qExp"></div>
+        <div class="btn-row">
+          <button class="btn btn-outline" id="btnRetryWrong">오답만 다시 풀기</button>
+          <button class="btn btn-primary" id="btnNextQ">다음 문제 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flashcard Section -->
+    <section id="sec-flash" class="section">
+      <div class="flash-scene">
+        <div class="flash-card" id="flashCard">
+          <div class="flash-face flash-front">
+            <span class="badge" id="fCat" style="margin-bottom:12px;">소화설비</span>
+            <div class="flash-q" id="fQ">질문</div>
+            <div class="flash-hint">카드를 터치하면 정답이 보여요</div>
+          </div>
+          <div class="flash-face flash-back">
+            <div class="flash-a" id="fA">정답</div>
+            <div class="flash-hint" id="fNote">비고</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" id="btnFlashSkip">다시 볼래요</button>
+        <button class="btn btn-primary" id="btnFlashDone">외웠어요 ✓</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" id="btnFlashPrev">← 이전</button>
+        <button class="btn btn-outline" id="btnFlashNext">다음 →</button>
+      </div>
+    </section>
+
+    <!-- Search Section -->
+    <section id="sec-search" class="section">
+      <input type="text" class="search-input" id="searchInput" placeholder="키워드 검색 (예: 수평거리, 25m, 예비전원, 0.17)" />
+      <div class="filter-scroll" style="margin-bottom:10px;">
+        <button class="chip" onclick="quickSearch('수평거리')">수평거리</button>
+        <button class="chip" onclick="quickSearch('예비전원')">예비전원</button>
+        <button class="chip" onclick="quickSearch('25m')">25m</button>
+        <button class="chip" onclick="quickSearch('0.17')">0.17MPa</button>
+        <button class="chip" onclick="quickSearch('제연')">제연</button>
+      </div>
+      <div id="dictList"></div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="quiz">
+      <span class="nav-icon">📝</span><span>퀴즈·오답</span>
+    </button>
+    <button class="nav-btn" data-tab="flash">
+      <span class="nav-icon">🗂️</span><span>암기카드</span>
+    </button>
+    <button class="nav-btn" data-tab="search">
+      <span class="nav-icon">🔍</span><span>기준검색</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'fire_nfpc_master_v1';
+
+    const quizData = [
+      { id: 1, cat: '소화설비', q: '소형소화기의 보행거리 기준은?', opts: ['15m 이하', '20m 이하', '25m 이하', '30m 이하'], ans: 1, exp: '소화기구 및 자동소화장치의 화재안전기준에 따라 소형소화기는 보행거리 20m 이하, 대형소화기는 30m 이하마다 배치합니다.' },
+      { id: 2, cat: '소화설비', q: '옥내소화전설비의 수평거리 기준은?', opts: ['15m 이하', '20m 이하', '25m 이하', '30m 이하'], ans: 2, exp: '옥내소화전은 소방대상물의 각 부분으로부터 하나의 호스접결구까지의 수평거리가 25m 이하가 되도록 설치합니다.' },
+      { id: 3, cat: '소화설비', q: '옥내소화전 노즐선단 방수압력 기준은?', opts: ['0.1MPa 이상', '0.17MPa 이상', '0.25MPa 이상', '0.35MPa 이상'], ans: 1, exp: '옥내소화전 노즐선단의 방수압력은 0.17MPa 이상(0.7MPa 초과 시 감압장치 설치), 방수량은 130L/min 이상이어야 합니다.' },
+      { id: 4, cat: '소화설비', q: '옥외소화전설비의 수평거리 및 방수압력 기준은?', opts: ['25m / 0.17MPa', '30m / 0.25MPa', '40m / 0.25MPa', '50m / 0.35MPa'], ans: 2, exp: '옥외소화전은 수평거리 40m 이하, 방수압력 0.25MPa 이상, 방수량 350L/min 이상이 기준입니다.' },
+      { id: 5, cat: '소화설비', q: '스프링클러설비 폐쇄형 헤드(일반) 방수압력 및 방수량 기준은?', opts: ['0.1MPa 이상 / 80L/min 이상', '0.17MPa 이상 / 130L/min 이상', '0.25MPa 이상 / 150L/min 이상', '0.1MPa 이상 / 60L/min 이상'], ans: 0, exp: '스프링클러 헤드의 방수압력은 0.1MPa 이상(1.2MPa 이하), 방수량은 80L/min 이상이 기준입니다.' },
+
+      { id: 6, cat: '경보설비', q: '자동화재탐지설비의 하나의 경계구역 면적 기준은?', opts: ['300㎡ 이하', '500㎡ 이하', '600㎡ 이하', '1,000㎡ 이하'], ans: 2, exp: '하나의 경계구역 면적은 600㎡ 이하, 한 변의 길이는 50m 이하(주된 출입구에서 내부 전체가 보이면 1,000㎡ 이하)입니다.' },
+      { id: 7, cat: '경보설비', q: '발신기의 설치 높이 기준은 바닥으로부터?', opts: ['0.8m 이상 1.2m 이하', '0.8m 이상 1.5m 이하', '1.0m 이상 1.5m 이하', '1.2m 이상 1.8m 이하'], ans: 1, exp: '발신기 조작스위치는 바닥으로부터 0.8m 이상 1.5m 이하의 높이에 설치합니다.' },
+      { id: 8, cat: '경보설비', q: '음향장치(지구음향장치)의 수평거리 기준은?', opts: ['15m 이하', '20m 이하', '25m 이하', '30m 이하'], ans: 2, exp: '지구음향장치는 특정소방대상물의 층마다 설치하되, 각 부분으로부터 수평거리가 25m 이하가 되도록 합니다.' },
+      { id: 9, cat: '경보설비', q: '자동화재탐지설비 예비전원의 감시 및 경보 시간 기준은?', opts: ['감시 30분 / 경보 10분', '감시 60분 / 경보 10분', '감시 60분 / 경보 20분', '감시 30분 / 경보 20분'], ans: 1, exp: '감시상태를 60분간 지속한 후 유효하게 10분 이상 경보할 수 있는 축전지 설비(예비전원)를 갖추어야 합니다.' },
+      { id: 10, cat: '경보설비', q: '비상방송설비의 확성기 음성입력 기준(실내/실외)은?', opts: ['실내 1W / 실외 3W 이상', '실내 2W / 실외 3W 이상', '실내 3W / 실외 5W 이상', '실내 1W / 실외 5W 이상'], ans: 0, exp: '확성기의 음성입력은 실내 1W 이상, 실외 3W 이상이어야 하며, 각 층마다 수평거리 25m 이하로 설치합니다.' },
+
+      { id: 11, cat: '피난구조설비', q: '피난구유도등의 설치 높이 기준은 바닥으로부터?', opts: ['1.0m 이상', '1.2m 이상', '1.5m 이상', '1.8m 이상'], ans: 2, exp: '피난구유도등은 출입구 상단 등 바닥으로부터 1.5m 이상의 높이에 설치하여 피난 시 잘 보이게 합니다.' },
+      { id: 12, cat: '피난구조설비', q: '복도통로유도등의 설치 간격 기준은?', opts: ['10m 이하', '15m 이하', '20m 이하', '25m 이하'], ans: 2, exp: '복도통로유도등은 구부러진 모퉁이 및 보행거리 20m마다 설치하며, 바닥으로부터 1m 이하의 높이에 설치합니다.' },
+      { id: 13, cat: '피난구조설비', q: '유도등의 비상전원 기본 작동 시간 기준은?', opts: ['10분 이상', '20분 이상', '30분 이상', '60분 이상'], ans: 1, exp: '일반 대상물은 20분 이상 작동해야 하며, 지하상가·11층 이상·대규모 도매시장 등은 60분 이상이 기준입니다.' },
+      { id: 14, cat: '피난구조설비', q: '비상조명등의 바닥면 조도 기준은?', opts: ['0.5lx 이상', '1lx 이상', '2lx 이상', '5lx 이상'], ans: 1, exp: '비상조명등은 각 부분의 바닥에서 1lx 이상의 조도를 확보해야 합니다.' },
+      { id: 15, cat: '피난구조설비', q: '완강기의 최대 사용 가능 층수 기준은?', opts: ['5층 이하', '7층 이하', '10층 이하', '15층 이하'], ans: 2, exp: '완강기는 원칙적으로 지상 3층 이상 10층 이하(다중이용업소는 2층 이상 4층 이하)에 설치합니다.' },
+
+      { id: 16, cat: '소화용수·활동설비', q: '상수도소화용수설비 소화전과 수평거리 기준은?', opts: ['100m 이하', '140m 이하', '200m 이하', '250m 이하'], ans: 1, exp: '상수도소화용수설비는 특정소방대상물의 수평투영면의 각 부분으로부터 140m 이하가 되도록 설치합니다.' },
+      { id: 17, cat: '소화용수·활동설비', q: '연결송수관설비 방수구의 수평거리 기준은?', opts: ['25m 이하', '30m 이하', '40m 이하', '50m 이하'], ans: 3, exp: '방수구는 특정소방대상물의 각 부분으로부터 수평거리가 50m 이하(지하가는 25m 이하)가 되도록 설치합니다.' },
+      { id: 18, cat: '소화용수·활동설비', q: '비상콘센트설비의 설치 높이 기준은 바닥으로부터?', opts: ['0.5m 이상 1.0m 이하', '0.8m 이상 1.5m 이하', '1.0m 이상 1.5m 이하', '1.2m 이상 1.8m 이하'], ans: 1, exp: '비상콘센트는 바닥으로부터 높이 0.8m 이상 1.5m 이하의 위치에 설치합니다.' },
+      { id: 19, cat: '소화용수·활동설비', q: '거실 제연설비의 제연구역 최대 면적 기준은?', opts: ['500㎡ 이내', '600㎡ 이내', '1,000㎡ 이내', '1,500㎡ 이내'], ans: 2, exp: '하나의 제연구역의 면적은 1,000㎡ 이내로 하고, 직경 60m 원 내에 들어갈 수 있도록 구획합니다.' },
+      { id: 20, cat: '소화용수·활동설비', q: '제연설비 배출구로부터 제연구역 각 부분의 수평거리 기준은?', opts: ['20m 이하', '25m 이하', '30m 이하', '40m 이하'], ans: 2, exp: '배출구와 제연구역의 각 부분과의 수평거리는 30m 이하가 되도록 설치합니다.' }
+    ];
+
+    const flashData = [
+      { id: 1, cat: '소화설비', q: '소형/대형소화기 보행거리', a: '소형: 20m 이하\n대형: 30m 이하', note: 'NFPC 101 소화기구' },
+      { id: 2, cat: '소화설비', q: '옥내소화전 방수압력 · 방수량 · 수평거리', a: '0.17MPa 이상 (0.7MPa 이하)\n130L/min 이상 / 수평거리 25m', note: 'NFPC 102 옥내소화전' },
+      { id: 3, cat: '소화설비', q: '옥외소화전 방수압력 · 방수량 · 수평거리', a: '0.25MPa 이상\n350L/min 이상 / 수평거리 40m', note: 'NFPC 109 옥외소화전' },
+      { id: 4, cat: '소화설비', q: '스프링클러 헤드 방수압력 · 방수량', a: '0.1MPa 이상 (1.2MPa 이하)\n80L/min 이상', note: 'NFPC 103 스프링클러' },
+      { id: 5, cat: '경보설비', q: '자탐 경계구역 면적 및 한 변 길이', a: '600㎡ 이하 / 한 변 50m 이하', note: '내부 전체가 보이면 1,000㎡ 이하' },
+      { id: 6, cat: '경보설비', q: '자탐 예비전원 용량 기준', a: '감시 60분 + 경보 10분 이상', note: 'NFPC 203 자동화재탐지설비' },
+      { id: 7, cat: '경보설비', q: '발신기 · 비상콘센트 설치 높이', a: '바닥으로부터 0.8m ~ 1.5m', note: '공통 암기 수치' },
+      { id: 8, cat: '피난구조설비', q: '피난구유도등 / 통로유도등 높이', a: '피난구: 1.5m 이상\n통로: 1m 이하 (거실통로 1.5m 이상)', note: 'NFPC 303 유도등' },
+      { id: 9, cat: '피난구조설비', q: '유도등 비상전원 작동 시간', a: '기본 20분 이상\n(고층·지하상가 등 60분 이상)', note: 'NFPC 303 유도등' },
+      { id: 10, cat: '피난구조설비', q: '비상조명등 바닥 조도 기준', a: '1lx 이상', note: 'NFPC 304 비상조명등' },
+      { id: 11, cat: '소화용수·활동설비', q: '거실 제연구역 면적 및 수평거리', a: '면적 1,000㎡ 이내 / 직경 60m 원 내\n배출구 수평거리 30m 이하', note: 'NFPC 501 제연설비' },
+      { id: 12, cat: '소화용수·활동설비', q: '연결송수관 방수구 수평거리', a: '50m 이하 (지하가 25m 이하)', note: 'NFPC 502 연결송수관' }
+    ];
+
+    const dictData = [
+      { cat: '소화설비', title: '소화기 보행거리', val: '소형 20m / 대형 30m 이하', note: 'NFPC 101' },
+      { cat: '소화설비', title: '옥내소화전 수평거리', val: '25m 이하', note: '방수압 0.17MPa, 방수량 130L/min' },
+      { cat: '소화설비', title: '옥내소화전 방수압력', val: '0.17MPa ~ 0.7MPa', note: '0.7MPa 초과 시 감압장치' },
+      { cat: '소화설비', title: '옥외소화전 수평거리', val: '40m 이하', note: '방수압 0.25MPa, 방수량 350L/min' },
+      { cat: '소화설비', title: '스프링클러 방수압력', val: '0.1MPa ~ 1.2MPa', note: '방수량 80L/min 이상' },
+      { cat: '경보설비', title: '자탐 경계구역 면적', val: '600㎡ 이하 (한 변 50m 이하)', note: '예외: 전체 가시 시 1,000㎡' },
+      { cat: '경보설비', title: '자탐 발신기 설치높이', val: '바닥으로부터 0.8m ~ 1.5m', note: '수평거리 25m 이하' },
+      { cat: '경보설비', title: '자탐 음향장치 수평거리', val: '25m 이하', note: '층마다 설치' },
+      { cat: '경보설비', title: '자탐 예비전원 용량', val: '감시 60분 + 경보 10분', note: '축전지 설비' },
+      { cat: '경보설비', title: '비상방송 음성입력', val: '실내 1W / 실외 3W 이상', note: '수평거리 25m 이하' },
+      { cat: '피난구조설비', title: '피난구유도등 설치높이', val: '바닥으로부터 1.5m 이상', note: 'NFPC 303' },
+      { cat: '피난구조설비', title: '복도통로유도등 간격', val: '보행거리 20m마다', note: '바닥으로부터 1m 이하' },
+      { cat: '피난구조설비', title: '유도등 예비전원(비상전원)', val: '20분 이상 (특수 60분 이상)', note: '11층 이상·지하상가 60분' },
+      { cat: '피난구조설비', title: '비상조명등 조도', val: '바닥면 1lx 이상', note: 'NFPC 304' },
+      { cat: '피난구조설비', title: '완강기 설치 층수', val: '3층 ~ 10층 이하', note: '다중이용업소 2~4층' },
+      { cat: '소화용수·활동설비', title: '상수도소화용수 수평거리', val: '140m 이하', note: 'NFPC 401' },
+      { cat: '소화용수·활동설비', title: '연결송수관 방수구 수평거리', val: '50m 이하 (지하가 25m)', note: 'NFPC 502' },
+      { cat: '소화용수·활동설비', title: '비상콘센트 설치높이', val: '바닥으로부터 0.8m ~ 1.5m', note: '수평거리 25~50m' },
+      { cat: '소화용수·활동설비', title: '제연구역 면적 기준', val: '1,000㎡ 이내', note: '직경 60m 원 내' },
+      { cat: '소화용수·활동설비', title: '제연 배출구 수평거리', val: '30m 이하', note: 'NFPC 501' }
+    ];
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      theme: 'light',
+      solved: 0,
+      correct: 0,
+      wrongIds: [],
+      memoIds: []
+    };
+
+    let currentCat = '전체';
+    let quizList = [...quizData];
+    let qIdx = 0;
+    let flashList = [...flashData];
+    let fIdx = 0;
+    let retryMode = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateDashboard();
+    }
+
+    function updateDashboard() {
+      const pct = Math.min(100, Math.round((state.solved / 20) * 100));
+      document.getElementById('goalText').textContent = `${state.solved} / 20 문항 (${pct}%)`;
+      document.getElementById('goalFill').style.width = `${pct}%`;
+      const acc = state.solved ? Math.round((state.correct / state.solved) * 100) : 0;
+      document.getElementById('accText').textContent = `${acc}%`;
+      document.getElementById('wrongText').textContent = `${state.wrongIds.length}개`;
+      document.getElementById('memoText').textContent = `${state.memoIds.length} / ${flashData.length}`;
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    document.getElementById('themeBtn').onclick = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    };
+
+    // Nav tabs
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('sec-' + btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    // Category filter
+    document.querySelectorAll('#categoryFilter .chip').forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll('#categoryFilter .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentCat = chip.dataset.cat;
+        retryMode = false;
+        filterAll();
+      };
+    });
+
+    function filterAll() {
+      quizList = currentCat === '전체' ? [...quizData] : quizData.filter(i => i.cat === currentCat);
+      qIdx = 0;
+      renderQuiz();
+
+      flashList = currentCat === '전체' ? [...flashData] : flashData.filter(i => i.cat === currentCat);
+      fIdx = 0;
+      renderFlash();
+
+      renderDict();
+    }
+
+    function renderQuiz() {
+      const qCat = document.getElementById('qCat');
+      const qCount = document.getElementById('qCount');
+      const qText = document.getElementById('qText');
+      const qOpts = document.getElementById('qOptions');
+      const qExp = document.getElementById('qExp');
+
+      qExp.classList.remove('show');
+      if (!quizList.length) {
+        qCat.textContent = retryMode ? '오답노트' : currentCat;
+        qCount.textContent = '0 / 0';
+        qText.textContent = retryMode ? '틀린 문제가 없어요! 👏' : '해당 분류에 문제가 없습니다.';
+        qOpts.innerHTML = '';
+        return;
+      }
+
+      const item = quizList[qIdx];
+      qCat.textContent = retryMode ? `오답 · ${item.cat}` : item.cat;
+      qCount.textContent = `${qIdx + 1} / ${quizList.length}`;
+      qText.textContent = item.q;
+      qOpts.innerHTML = '';
+
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = `${i + 1}. ${opt}`;
+        b.onclick = () => checkAns(i, b, item);
+        qOpts.appendChild(b);
+      });
+    }
+
+    function checkAns(i, btn, item) {
+      const btns = document.querySelectorAll('#qOptions .opt-btn');
+      btns.forEach(b => b.disabled = true);
+      state.solved++;
+
+      if (i === item.ans) {
+        btn.classList.add('correct');
+        state.correct++;
+        state.wrongIds = state.wrongIds.filter(id => id !== item.id);
+      } else {
+        btn.classList.add('wrong');
+        btns[item.ans].classList.add('correct');
+        if (!state.wrongIds.includes(item.id)) state.wrongIds.push(item.id);
+      }
+      saveState();
+
+      const qExp = document.getElementById('qExp');
+      qExp.textContent = `해설: ${item.exp}`;
+      qExp.classList.add('show');
+    }
+
+    document.getElementById('btnNextQ').onclick = () => {
+      if (!quizList.length) return;
+      qIdx = (qIdx + 1) % quizList.length;
+      renderQuiz();
+    };
+
+    document.getElementById('btnRetryWrong').onclick = () => {
+      retryMode = true;
+      quizList = quizData.filter(q => state.wrongIds.includes(q.id));
+      qIdx = 0;
+      renderQuiz();
+    };
+
+    // Flashcard
+    const flashCard = document.getElementById('flashCard');
+    flashCard.onclick = () => flashCard.classList.toggle('flipped');
+
+    function renderFlash() {
+      flashCard.classList.remove('flipped');
+      if (!flashList.length) return;
+      const item = flashList[fIdx];
+      document.getElementById('fCat').textContent = `${item.cat} (${fIdx + 1}/${flashList.length})`;
+      document.getElementById('fQ').textContent = item.q;
+      document.getElementById('fA').textContent = item.a;
+      document.getElementById('fNote').textContent = item.note;
+    }
+
+    document.getElementById('btnFlashDone').onclick = () => {
+      const item = flashList[fIdx];
+      if (item && !state.memoIds.includes(item.id)) {
+        state.memoIds.push(item.id);
+        saveState();
+      }
+      fIdx = (fIdx + 1) % flashList.length;
+      renderFlash();
+    };
+    document.getElementById('btnFlashSkip').onclick = () => {
+      const item = flashList[fIdx];
+      if (item) {
+        state.memoIds = state.memoIds.filter(id => id !== item.id);
+        saveState();
+      }
+      fIdx = (fIdx + 1) % flashList.length;
+      renderFlash();
+    };
+    document.getElementById('btnFlashNext').onclick = () => {
+      fIdx = (fIdx + 1) % flashList.length;
+      renderFlash();
+    };
+    document.getElementById('btnFlashPrev').onclick = () => {
+      fIdx = (fIdx - 1 + flashList.length) % flashList.length;
+      renderFlash();
+    };
+
+    // Search
+    const searchInput = document.getElementById('searchInput');
+    searchInput.oninput = renderDict;
+
+    window.quickSearch = (kw) => {
+      searchInput.value = kw;
+      renderDict();
+    };
+
+    function renderDict() {
+      const kw = searchInput.value.trim().toLowerCase();
+      const list = dictData.filter(item => {
+        const catOk = currentCat === '전체' || item.cat === currentCat;
+        const kwOk = !kw || item.title.toLowerCase().includes(kw) || item.val.toLowerCase().includes(kw) || item.note.toLowerCase().includes(kw);
+        return catOk && kwOk;
+      });
+      const container = document.getElementById('dictList');
+      if (!list.length) {
+        container.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">검색 결과가 없습니다.</div>';
+        return;
+      }
+      container.innerHTML = list.map(i => `
+        <div class="dict-item">
+          <div class="dict-head">
+            <span class="dict-title">${i.title}</span>
+            <span class="badge">${i.cat}</span>
+          </div>
+          <div class="dict-val">${i.val}</div>
+          <div class="dict-note">${i.note}</div>
+        </div>
+      `).join('');
+    }
+
+    // Init
+    applyTheme();
+    updateDashboard();
+    filterAll();
+  </script>
+</body>
+</html>
