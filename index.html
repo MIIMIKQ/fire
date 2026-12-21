@@ -217,6 +217,36 @@
       font-weight: 700;
     }
 
+    /* 이미지 슬롯 (표/그래프용) */
+    .img-slot-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed var(--border);
+      text-align: center;
+    }
+    .img-slot-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+    .img-placeholder {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 18px 8px;
+      line-height: 1.5;
+    }
+    .img-placeholder code {
+      background: var(--surface2);
+      color: #93c5fd;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
     .flashcard-front, .flashcard-back {
       padding: 16px;
       border-radius: 10px;
@@ -362,7 +392,7 @@
       <button class="pill active" data-filter="all" onclick="setFilter('all')">전체</button>
       <button class="pill" data-filter="unmastered" onclick="setFilter('unmastered')">미암기만</button>
       <button class="pill" data-filter="mastered" onclick="setFilter('mastered')">마스터</button>
-      <button class="pill" data-filter="table" onclick="setFilter('table')">표(Table)</button>
+      <button class="pill" data-filter="table" onclick="setFilter('table')">표(이미지)</button>
     </div>
     <button class="icon-btn" onclick="toggleListView()" id="listToggleBtn">목록 보기</button>
   </div>
@@ -389,6 +419,9 @@
           <div id="flashBack" class="card-content" style="margin-bottom:0;"></div>
         </div>
       </div>
+
+      <!-- 표 이미지 슬롯 -->
+      <div id="imageSlot" class="img-slot-box" style="display:none;"></div>
     </div>
 
     <div>
@@ -443,8 +476,8 @@
 
 <script>
 // ============================================================================
-// [데이터 영역] 새 파일 추가 시 STANDARDS_DATA 배열 끝에 객체를 추가하세요.
-// 형식: { id, title, meta, items: [ { id, code, type, q, cloze, a }, ... ] }
+// [데이터 영역] 새 파일(NFTC 102, 103 등) 추가 시 STANDARDS_DATA 배열 끝에 객체를 추가하세요.
+// 형식: { id, title, meta, items: [ { id, code, type, q, cloze, a, img? }, ... ] }
 // type: 'text' | 'table'
 // cloze 내 {{정답}} 형식은 자동으로 빈칸으로 변환됩니다.
 // ============================================================================
@@ -452,12 +485,480 @@ const STANDARDS_DATA = [
   {
     id: "nftc101",
     title: "소화기구 및 자동소화장치의 화재안전기술기준(NFTC 101)",
-    meta: "국립소방연구원공고 제2024-48호 (시행 2024.7.25.) · 일반사항(1.1~1.6) 제외 전체 원문 및 표 텍스트 수록",
+    meta: "국립소방연구원공고 제2024-48호 (시행 2024.7.25.) · 일반사항(1.1~1.6) 제외 원문 및 표 이미지 슬롯",
     items: [
       {
         id: "101-1.7.1.1",
         code: "1.7.1.1 용어(소화약제)",
         type: "text",
-        q: "1.7.1.1 \"소화약제\"의 정의는?",
+        q: "1.7.1.1 \"소화약제\"란?",
         cloze: "1.7.1.1 \"소화약제\"란 소화기구 및 자동소화장치에 사용되는 소화성능이 있는 {{고체·액체 및 기체}}의 물질을 말한다.",
-        a: "소화기구 및 자동소화장치에 사용되는 소화성능이 있는 고
+        a: "소화기구 및 자동소화장치에 사용되는 소화성능이 있는 고체·액체 및 기체의 물질을 말한다."
+      },
+      {
+        id: "101-1.7.1.2",
+        code: "1.7.1.2 용어(소화기)",
+        type: "text",
+        q: "1.7.1.2 \"소화기\"(소형소화기, 대형소화기)의 정의는?",
+        cloze: "1.7.1.2 \"소화기\"란 소화약제를 압력에 따라 방사하는 기구로서 사람이 수동으로 조작하여 소화하는 다음의 소화기를 말한다.\n(1) \"소형소화기\"란 능력단위가 {{1단위}} 이상이고 대형소화기의 능력단위 미만인 소화기를 말한다.\n(2) \"대형소화기\"란 화재 시 사람이 운반할 수 있도록 운반대와 바퀴가 설치되어 있고 능력단위가 {{A급 10단위 이상, B급 20단위 이상}}인 소화기를 말한다.",
+        a: "(1) 소형소화기: 능력단위 1단위 이상, 대형소화기 능력단위 미만\n(2) 대형소화기: 운반대와 바퀴 설치, A급 10단위 이상, B급 20단위 이상"
+      },
+      {
+        id: "101-1.7.1.3",
+        code: "1.7.1.3 용어(자동확산소화기)",
+        type: "text",
+        q: "1.7.1.3 \"자동확산소화기\"의 정의 및 3가지 구분은?",
+        cloze: "1.7.1.3 \"자동확산소화기\"란 화재를 감지하여 자동으로 소화약제를 방출 확산시켜 국소적으로 소화하는 다음 각 소화기를 말한다.\n(1) \"일반화재용자동확산소화기\"란 {{보일러실, 건조실, 세탁소, 대량화기취급소}} 등에 설치되는 자동확산소화기를 말한다.\n(2) \"주방화재용자동확산소화기\"란 {{음식점, 다중이용업소, 호텔, 기숙사, 의료시설, 업무시설, 공장}} 등의 주방에 설치되는 자동확산소화기를 말한다.\n(3) \"전기설비용자동확산소화기\"란 {{변전실, 송전실, 변압기실, 배전반실, 제어반, 분전반}} 등에 설치되는 자동확산소화기를 말한다.",
+        a: "(1) 일반화재용: 보일러실, 건조실, 세탁소, 대량화기취급소 등\n(2) 주방화재용: 음식점, 다중이용업소, 호텔, 기숙사, 의료시설, 업무시설, 공장 등의 주방\n(3) 전기설비용: 변전실, 송전실, 변압기실, 배전반실, 제어반, 분전반 등"
+      },
+      {
+        id: "101-1.7.1.4",
+        code: "1.7.1.4 용어(자동소화장치)",
+        type: "text",
+        q: "1.7.1.4 \"자동소화장치\"의 정의 및 6가지 종류는?",
+        cloze: "1.7.1.4 \"자동소화장치\"란 소화약제를 자동으로 방출하는 고정된 소화장치로서 법 제37조 또는 제40조에 따라 형식승인이나 성능인증을 받은 유효설치 범위(설계방호체적, 최대설치높이, 방호면적 등을 말한다) 이내에 설치하여 소화하는 다음 각 소화장치를 말한다.\n(1) \"주거용 주방자동소화장치\"란 주거용 주방에 설치된 열발생 조리기구의 사용으로 인한 화재 발생 시 {{열원(전기 또는 가스)}}을 자동으로 차단하며 소화약제를 방출하는 소화장치를 말한다.\n(2) \"상업용 주방자동소화장치\"란 상업용 주방에 설치된 열발생 조리기구의 사용으로 인한 화재 발생 시 {{열원(전기 또는 가스)}}을 자동으로 차단하며 소화약제를 방출하는 소화장치를 말한다.\n(3) \"캐비닛형 자동소화장치\"란 열, 연기 또는 불꽃 등을 감지하여 소화약제를 방사하여 소화하는 캐비닛 형태의 소화장치를 말한다.\n(4) \"가스자동소화장치\"란 열, 연기 또는 불꽃 등을 감지하여 가스계 소화약제를 방사하여 소화하는 소화장치를 말한다.\n(5) \"분말자동소화장치\"란 열, 연기 또는 불꽃 등을 감지하여 분말의 소화약제를 방사하여 소화하는 소화장치를 말한다.\n(6) \"고체에어로졸자동소화장치\"란 열, 연기 또는 불꽃 등을 감지하여 에어로졸의 소화약제를 방사하여 소화하는 소화장치를 말한다.",
+        a: "유효설치 범위(설계방호체적, 최대설치높이, 방호면적 등) 이내에 설치하는 고정된 소화장치로 (1) 주거용 주방 (2) 상업용 주방 (3) 캐비닛형 (4) 가스 (5) 분말 (6) 고체에어로졸 자동소화장치"
+      },
+      {
+        id: "101-1.7.1.5",
+        code: "1.7.1.5 용어(거실)",
+        type: "text",
+        q: "1.7.1.5 \"거실\"의 정의는?",
+        cloze: "1.7.1.5 \"거실\"이란 {{거주·집무·작업·집회·오락}} 그 밖에 이와 유사한 목적을 위하여 사용하는 방을 말한다.",
+        a: "거주·집무·작업·집회·오락 그 밖에 이와 유사한 목적을 위하여 사용하는 방을 말한다."
+      },
+      {
+        id: "101-1.7.1.6",
+        code: "1.7.1.6 용어(능력단위) + 표 1.7.1.6",
+        type: "table",
+        q: "1.7.1.6 \"능력단위\"의 정의 및 표 1.7.1.6 (간이소화용구의 능력단위)",
+        cloze: "1.7.1.6 \"능력단위\"란 소화기 및 소화약제에 따른 간이소화용구에 있어서는 법 제37조제1항에 따라 형식승인 된 수치를 말하며, 소화약제 외의 것을 이용한 간이소화용구에 있어서는 {{표 1.7.1.6}}에 따른 수치를 말한다.",
+        a: "법 제37조제1항에 따라 형식승인 된 수치 / 소화약제 외의 것을 이용한 간이소화용구는 표 1.7.1.6 이미지 참조",
+        img: "images/nftc101/table_1_7_1_6.png"
+      },
+      {
+        id: "101-1.7.1.7",
+        code: "1.7.1.7~11 용어(A·B·C·K·D급 화재)",
+        type: "text",
+        q: "화재의 급수별 정의(A, B, C, K, D급 화재)는?",
+        cloze: "1.7.1.7 \"일반화재({{A급}} 화재)\"란 나무, 섬유, 종이, 고무, 플라스틱류와 같은 일반 가연물이 타고 나서 재가 남는 화재를 말한다.\n1.7.1.8 \"유류화재({{B급}} 화재)\"란 인화성 액체, 가연성 액체, 석유 그리스, 타르, 오일, 유성도료, 솔벤트, 래커, 알코올 및 인화성 가스와 같은 유류가 타고 나서 재가 남지 않는 화재를 말한다.\n1.7.1.9 \"전기화재({{C급}} 화재)\"란 전류가 흐르고 있는 전기기기, 배선과 관련된 화재를 말한다.\n1.7.1.10 \"주방화재({{K급}} 화재)\"란 주방에서 동식물유를 취급하는 조리기구에서 일어나는 화재를 말한다.\n1.7.1.11 \"금속화재({{D급}} 화재)\"란 마그네슘 합금 등 가연성 금속에서 일어나는 화재를 말한다.",
+        a: "A급: 일반화재(재가 남음), B급: 유류화재(재가 남지 않음), C급: 전기화재(전류가 흐르는 전기기기·배선), K급: 주방화재(동식물유 조리기구), D급: 금속화재(마그네슘 합금 등 가연성 금속)"
+      },
+      {
+        id: "101-2.1.1.1",
+        code: "2.1.1.1 설치기준 + 표 2.1.1.1",
+        type: "table",
+        q: "2.1.1.1 소화기구의 소화약제별 적응성 (표 2.1.1.1)",
+        cloze: "2.1.1.1 특정소방대상물의 설치장소에 따라 {{표 2.1.1.1}}에 적합한 종류의 것으로 할 것",
+        a: "표 2.1.1.1 소화기구의 소화약제별 적응성 이미지 참조",
+        img: "images/nftc101/table_2_1_1_1.png"
+      },
+      {
+        id: "101-2.1.1.2",
+        code: "2.1.1.2 설치기준 + 표 2.1.1.2",
+        type: "table",
+        q: "2.1.1.2 특정소방대상물에 따른 소화기구의 능력단위 (표 2.1.1.2)",
+        cloze: "2.1.1.2 특정소방대상물에 따른 소화기구의 능력단위는 {{표 2.1.1.2}}의 기준에 따를 것",
+        a: "표 2.1.1.2 특정소방대상물별 소화기구의 능력단위 이미지 참조",
+        img: "images/nftc101/table_2_1_1_2.png"
+      },
+      {
+        id: "101-2.1.1.3",
+        code: "2.1.1.3 설치기준 + 표 2.1.1.3",
+        type: "table",
+        q: "2.1.1.3 부속용도별로 추가해야 할 소화기구 및 자동소화장치 (표 2.1.1.3)",
+        cloze: "2.1.1.3 2.1.1.2에 따른 능력단위 외에 {{표 2.1.1.3}}에 따라 부속용도별로 사용되는 부분에 대하여는 소화기구 및 자동소화장치를 추가하여 설치할 것",
+        a: "표 2.1.1.3 부속용도별 추가 소화기구 및 자동소화장치 이미지 참조",
+        img: "images/nftc101/table_2_1_1_3.png"
+      },
+      {
+        id: "101-2.1.1.4.1",
+        code: "2.1.1.4.1 소화기 배치(층별·구획 거실)",
+        type: "text",
+        q: "2.1.1.4.1 소화기 설치 층 및 구획된 거실 기준은?",
+        cloze: "2.1.1.4.1 특정소방대상물의 각 층마다 설치하되, 각층이 2 이상의 거실로 구획된 경우에는 각 층마다 설치하는 것 외에 바닥면적이 {{33㎡}} 이상으로 구획된 각 거실에도 배치할 것",
+        a: "각 층마다 설치 + 2 이상의 거실로 구획된 경우 바닥면적 33㎡ 이상으로 구획된 각 거실에도 배치"
+      },
+      {
+        id: "101-2.1.1.4.2",
+        code: "2.1.1.4.2 소화기 보행거리",
+        type: "text",
+        q: "2.1.1.4.2 소형·대형소화기의 보행거리 기준은?",
+        cloze: "2.1.1.4.2 특정소방대상물의 각 부분으로부터 1개의 소화기까지의 보행거리가 소형소화기의 경우에는 {{20m}} 이내, 대형소화기의 경우에는 {{30m}} 이내가 되도록 배치할 것. 다만, 가연성물질이 없는 작업장의 경우에는 작업장의 실정에 맞게 보행거리를 완화하여 배치할 수 있다.",
+        a: "소형소화기: 20m 이내 / 대형소화기: 30m 이내 (가연성물질 없는 작업장은 완화 가능)"
+      },
+      {
+        id: "101-2.1.1.5",
+        code: "2.1.1.5 간이소화용구 능력단위 제한",
+        type: "text",
+        q: "2.1.1.5 간이소화용구의 능력단위 비율 제한 및 예외는?",
+        cloze: "2.1.1.5 능력단위가 {{2단위}} 이상이 되도록 소화기를 설치해야 할 특정소방대상물 또는 그 부분에 있어서는 간이소화용구의 능력단위가 전체 능력단위의 {{2분의 1}}을 초과하지 않게 할 것. 다만, {{노유자시설}}의 경우에는 그렇지 않다.",
+        a: "2단위 이상 설치 대상에서 전체 능력단위의 1/2 초과 불가 (단, 노유자시설 예외)"
+      },
+      {
+        id: "101-2.1.1.6",
+        code: "2.1.1.6 소화기구 설치높이 및 표지",
+        type: "text",
+        q: "2.1.1.6 소화기구 설치높이 및 축광표지 기준은?",
+        cloze: "2.1.1.6 소화기구(자동확산소화기를 제외한다)는 거주자 등이 손쉽게 사용할 수 있는 장소에 바닥으로부터 높이 {{1.5m}} 이하의 곳에 비치하고, 소화기에 있어서는 \"소화기\", 투척용소화용구에 있어서는 \"투척용소화용구\", 마른모래에 있어서는 \"소화용모래\", 팽창질석 및 팽창진주암에 있어서는 \"소화질석\"이라고 표시한 표지를 보기 쉬운 곳에 부착할 것. 다만, 소화기 및 투척용소화용구의 표지는 「축광표지의 성능인증 및 제품검사의 기술기준」에 적합한 {{축광식표지}}로 설치하고, 주차장의 경우 표지를 바닥으로부터 {{1.5m}} 이상의 높이에 설치할 것",
+        a: "바닥으로부터 높이 1.5m 이하 비치 / 소화기·투척용소화용구는 축광식표지 / 주차장의 경우 표지는 1.5m 이상 높이에 설치"
+      },
+      {
+        id: "101-2.1.1.7",
+        code: "2.1.1.7 자동확산소화기",
+        type: "text",
+        q: "2.1.1.7 자동확산소화기의 설치기준은?",
+        cloze: "2.1.1.7 자동확산소화기는 다음의 기준에 따라 설치할 것\n2.1.1.7.1 방호대상에 소화약제가 유효하게 방출될 수 있도록 설치할 것\n2.1.1.7.2 작동에 지장이 없도록 견고하게 고정할 것",
+        a: "1) 소화약제가 유효하게 방출될 수 있도록 설치\n2) 작동에 지장이 없도록 견고하게 고정"
+      },
+      {
+        id: "101-2.1.2.1",
+        code: "2.1.2.1 주거용 주방자동소화장치",
+        type: "text",
+        q: "2.1.2.1 주거용 주방자동소화장치의 설치기준(특히 가스용 탐지부)은?",
+        cloze: "2.1.2.1.1 소화약제 방출구는 환기구의 청소부분과 분리되어 있어야 하며, 형식승인 받은 유효설치 높이 및 방호면적에 따라 설치할 것\n2.1.2.1.2 감지부는 형식승인 받은 유효한 높이 및 위치에 설치할 것\n2.1.2.1.3 차단장치(전기 또는 가스)는 상시 확인 및 점검이 가능하도록 설치할 것\n2.1.2.1.4 가스용 주방자동소화장치를 사용하는 경우 탐지부는 수신부와 분리하여 설치하되, 공기보다 가벼운 가스를 사용하는 경우에는 천장 면으로부터 {{30cm}} 이하의 위치에 설치하고, 공기보다 무거운 가스를 사용하는 장소에는 바닥면으로부터 {{30cm}} 이하의 위치에 설치할 것\n2.1.2.1.5 수신부는 주위의 열기류 또는 습기 등과 주위온도에 영향을 받지 않고 사용자가 상시 볼 수 있는 장소에 설치할 것",
+        a: "공기보다 가벼운 가스: 천장면으로부터 30cm 이하 / 공기보다 무거운 가스: 바닥면으로부터 30cm 이하"
+      },
+      {
+        id: "101-2.1.2.2",
+        code: "2.1.2.2 상업용 주방자동소화장치",
+        type: "text",
+        q: "2.1.2.2 상업용 주방자동소화장치의 설치기준은?",
+        cloze: "2.1.2.2.1 소화장치는 조리기구의 종류별로 성능인증을 받은 {{설계 매뉴얼}}에 적합하게 설치할 것\n2.1.2.2.2 감지부는 성능인증을 받은 유효높이 및 위치에 설치할 것\n2.1.2.2.3 차단장치(전기 또는 가스)는 상시 확인 및 점검이 가능하도록 설치할 것\n2.1.2.2.4 후드에 설치되는 분사헤드는 후드의 가장 긴 변의 길이까지 방출될 수 있도록 소화약제의 방출 방향 및 거리를 고려하여 설치할 것\n2.1.2.2.5 덕트에 설치되는 분사헤드는 성능인증을 받은 길이 이내로 설치할 것",
+        a: "성능인증 설계 매뉴얼 적합, 후드 가장 긴 변의 길이까지 방출, 덕트는 성능인증 길이 이내"
+      },
+      {
+        id: "101-2.1.2.3",
+        code: "2.1.2.3 캐비닛형자동소화장치",
+        type: "text",
+        q: "2.1.2.3 캐비닛형자동소화장치의 설치기준은?",
+        cloze: "2.1.2.3.1 분사헤드(방출구)의 설치 높이는 방호구역의 바닥으로부터 형식승인을 받은 범위 내에서 유효하게 소화약제를 방출시킬 수 있는 높이에 설치할 것\n2.1.2.3.2 화재감지기는 방호구역 내의 천장 또는 옥내에 면하는 부분에 설치하되 「자동화재탐지설비 및 시각경보장치의 화재안전기술기준(NFTC 203)」 2.4(감지기)에 적합하도록 설치할 것\n2.1.2.3.3 방호구역 내의 화재감지기의 감지에 따라 작동되도록 할 것\n2.1.2.3.4 화재감지기의 회로는 {{교차회로방식}}으로 설치할 것. 다만, 화재감지기를 NFTC 203 2.4.1 단서의 각 감지기로 설치하는 경우에는 그렇지 않다.\n2.1.2.3.5 교차회로 내의 각 화재감지기회로별로 설치된 화재감지기 1개가 담당하는 바닥면적은 NFTC 203 2.4.3.5, 2.4.3.8 및 2.4.3.10에 따른 바닥면적으로 할 것\n2.1.2.3.6 개구부 및 통기구(환기장치를 포함한다)를 설치한 것에 있어서는 소화약제가 방출되기 전에 해당 개구부 및 통기구를 자동으로 폐쇄할 수 있도록 할 것. 다만, {{가스압}}에 의하여 폐쇄되는 것은 소화약제 방출과 동시에 폐쇄할 수 있다.\n2.1.2.3.7 작동에 지장이 없도록 견고하게 고정할 것\n2.1.2.3.8 구획된 장소의 방호체적 이상을 방호할 수 있는 소화성능이 있을 것",
+        a: "교차회로방식(단서 예외), 개구부·통기구는 방출 전 자동 폐쇄(단, 가스압 폐쇄는 방출과 동시 가능), 방호체적 이상 방호 성능"
+      },
+      {
+        id: "101-2.1.2.4",
+        code: "2.1.2.4 가스·분말·고체에어로졸 자동소화장치 + 표 2.1.2.4.3",
+        type: "table",
+        q: "2.1.2.4 가스, 분말, 고체에어로졸 자동소화장치 설치기준 및 표 2.1.2.4.3",
+        cloze: "2.1.2.4.1 소화약제 방출구는 형식승인을 받은 유효설치범위 내에 설치할 것\n2.1.2.4.2 자동소화장치는 방호구역 내에 형식승인 된 1개의 제품을 설치할 것. 이 경우 연동방식으로서 하나의 형식으로 형식승인을 받은 경우에는 1개의 제품으로 본다.\n2.1.2.4.3 감지부는 형식승인 된 유효설치범위 내에 설치해야 하며 설치장소의 평상시 최고주위온도에 따라 다음 {{표 2.1.2.4.3}}에 따른 표시온도의 것으로 설치할 것. 다만, 열감지선의 감지부는 형식승인 받은 최고주위온도범위 내에 설치해야 한다.\n2.1.2.4.4 2.1.2.4.3에도 불구하고 화재감지기를 감지부로 사용하는 경우에는 2.1.2.3의 2.1.2.3.2부터 2.1.2.3.5까지의 설치방법에 따를 것",
+        a: "유효설치범위 내 설치, 방호구역 내 형식승인 1개 제품, 표시온도는 표 2.1.2.4.3 이미지 참조",
+        img: "images/nftc101/table_2_1_2_4_3.png"
+      },
+      {
+        id: "101-2.1.3",
+        code: "2.1.3 이산화탄소·할로겐화합물 설치제한",
+        type: "text",
+        q: "2.1.3 이산화탄소 또는 할로겐화합물 소화기구의 설치 제한 장소는?",
+        cloze: "2.1.3 이산화탄소 또는 할로겐화합물을 방출하는 소화기구(자동확산소화기를 제외한다)는 지하층이나 무창층 또는 밀폐된 거실로서 그 바닥면적이 {{20㎡}} 미만인 장소에는 설치할 수 없다. 다만, 배기를 위한 유효한 개구부가 있는 장소인 경우에는 그렇지 않다.",
+        a: "지하층·무창층·밀폐된 거실 중 바닥면적 20㎡ 미만인 장소 (단, 배기용 유효 개구부가 있으면 예외)"
+      },
+      {
+        id: "101-2.2",
+        code: "2.2 소화기의 감소",
+        type: "text",
+        q: "2.2.1 소형소화기 감소 기준 및 제외 장소 / 2.2.2 대형소화기 감소 기준은?",
+        cloze: "2.2.1 소형소화기를 설치해야 할 특정소방대상물 또는 그 부분에 옥내소화전설비·스프링클러설비·물분무등소화설비·옥외소화전설비 또는 대형소화기를 설치한 경우에는 해당 설비의 유효범위의 부분에 대하여는 2.1.1.2 및 2.1.1.3에 따른 소형소화기의 {{3분의 2}}(대형소화기를 둔 경우에는 {{2분의 1}})를 감소할 수 있다. 다만, 층수가 {{11층 이상}}인 부분, 근린생활시설, 위락시설, 문화 및 집회시설, 운동시설, 판매시설, 운수시설, 숙박시설, 노유자시설, 의료시설, 업무시설(무인변전소를 제외한다), 방송통신시설, 교육연구시설, 항공기 및 자동차 관련 시설, 관광 휴게시설은 그렇지 않다.\n2.2.2 대형소화기를 설치해야 할 특정소방대상물 또는 그 부분에 옥내소화전설비·스프링클러설비·물분무등소화설비 또는 옥외소화전설비를 설치한 경우에는 해당 설비의 유효범위 안의 부분에 대하여는 대형소화기를 설치하지 않을 수 있다.",
+        a: "소형소화기: 2/3 감소(대형소화기 설치 시 1/2 감소), 11층 이상 및 예외 용도는 감소 불가 / 대형소화기: 옥내·SP·물분무등·옥외소화전 유효범위 내 미설치 가능"
+      }
+    ]
+  }
+];
+
+// ============================================================================
+// 앱 상태 및 로컬/Firebase 동기화
+// ============================================================================
+let state = {
+  userId: localStorage.getItem("fire_userId") || "default",
+  exam1: localStorage.getItem("fire_exam1") || "2027-05-08",
+  exam2: localStorage.getItem("fire_exam2") || "2027-09-04",
+  firebaseUrl: localStorage.getItem("fire_firebaseUrl") || "",
+  topicId: STANDARDS_DATA[0].id,
+  mode: "cloze", // 'cloze' | 'flash'
+  filter: "all", // 'all' | 'unmastered' | 'mastered' | 'table'
+  currentIndex: 0,
+  listOpen: false,
+  mastered: {} // { itemId: true }
+};
+
+function getStorageKey() {
+  return `fire_progress_${state.userId}`;
+}
+
+function loadProgressLocal() {
+  try {
+    const raw = localStorage.getItem(getStorageKey());
+    state.mastered = raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    state.mastered = {};
+  }
+}
+
+function saveProgress() {
+  localStorage.setItem(getStorageKey(), JSON.stringify(state.mastered));
+  if (state.firebaseUrl) syncToFirebase();
+  renderAll();
+}
+
+async function syncFromFirebase() {
+  if (!state.firebaseUrl) {
+    document.getElementById("syncIndicator").textContent = "로컬";
+    return;
+  }
+  const url = `${state.firebaseUrl.replace(/\/$/, "")}/users/${encodeURIComponent(state.userId)}.json`;
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.mastered) {
+        state.mastered = data.mastered;
+        localStorage.setItem(getStorageKey(), JSON.stringify(state.mastered));
+      }
+      document.getElementById("syncIndicator").textContent = "클라우드 ✓";
+    }
+  } catch (e) {
+    document.getElementById("syncIndicator").textContent = "오프라인";
+  }
+  renderAll();
+}
+
+async function syncToFirebase() {
+  const url = `${state.firebaseUrl.replace(/\/$/, "")}/users/${encodeURIComponent(state.userId)}.json`;
+  try {
+    await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mastered: state.mastered, updatedAt: Date.now() })
+    });
+    document.getElementById("syncIndicator").textContent = "클라우드 ✓";
+  } catch (e) {
+    document.getElementById("syncIndicator").textContent = "동기화 실패";
+  }
+}
+
+function calcDday(dateStr) {
+  if (!dateStr) return "미설정";
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(dateStr); target.setHours(0,0,0,0);
+  const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
+  if (diff > 0) return `D-${diff}`;
+  if (diff === 0) return "D-Day";
+  return `D+${Math.abs(diff)}`;
+}
+
+function getCurrentTopic() {
+  return STANDARDS_DATA.find(t => t.id === state.topicId) || STANDARDS_DATA[0];
+}
+
+function getFilteredItems() {
+  const topic = getCurrentTopic();
+  return topic.items.filter(item => {
+    if (state.filter === "unmastered") return !state.mastered[item.id];
+    if (state.filter === "mastered") return !!state.mastered[item.id];
+    if (state.filter === "table") return item.type === "table";
+    return true;
+  });
+}
+
+function renderClozeText(text) {
+  return text.replace(/\{\{([^}]+)\}\}/g, (_, ans) => {
+    return `<span class="blank" onclick="this.classList.toggle('revealed')">${ans}</span>`;
+  });
+}
+
+function renderImageSlot(item) {
+  const slot = document.getElementById("imageSlot");
+  if (!item.img) {
+    slot.style.display = "none";
+    slot.innerHTML = "";
+    return;
+  }
+  slot.style.display = "block";
+  const cacheBust = `?v=${Date.now()}`;
+  slot.innerHTML = `<img src="${item.img}${cacheBust}" alt="${item.code}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+    <div class="img-placeholder" style="display:none;">
+      표 이미지 슬롯 (업로드 즉시 표시)<br/>
+      GitHub 저장소 경로: <code>${item.img}</code>
+    </div>`;
+}
+
+function renderAll() {
+  document.getElementById("dday1").textContent = calcDday(state.exam1);
+  document.getElementById("dday2").textContent = calcDday(state.exam2);
+  document.getElementById("userIdBadge").textContent = state.userId;
+
+  const sel = document.getElementById("topicSelect");
+  sel.innerHTML = STANDARDS_DATA.map(t => `<option value="${t.id}" ${t.id === state.topicId ? "selected" : ""}>${t.id.toUpperCase()}</option>`).join("");
+
+  const topic = getCurrentTopic();
+  document.getElementById("currentTopicTitle").textContent = topic.title;
+  document.getElementById("currentTopicMeta").textContent = topic.meta;
+
+  const total = topic.items.length;
+  const done = topic.items.filter(i => state.mastered[i.id]).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("progressBar").style.width = `${pct}%`;
+  document.getElementById("progressText").textContent = `마스터 ${done} / ${total} (${pct}%)`;
+  document.getElementById("unmemorizedText").textContent = `미암기 ${total - done}`;
+
+  const items = getFilteredItems();
+  if (state.currentIndex >= items.length) state.currentIndex = Math.max(0, items.length - 1);
+
+  document.getElementById("tabCloze").classList.toggle("active", state.mode === "cloze");
+  document.getElementById("tabFlash").classList.toggle("active", state.mode === "flash");
+  document.getElementById("clozeArea").style.display = state.mode === "cloze" ? "block" : "none";
+  document.getElementById("clozeActions").style.display = state.mode === "cloze" ? "flex" : "none";
+  document.getElementById("flashArea").style.display = state.mode === "flash" ? "block" : "none";
+  document.getElementById("flashActions").style.display = state.mode === "flash" ? "flex" : "none";
+
+  document.querySelectorAll(".pill").forEach(p => {
+    p.classList.toggle("active", p.dataset.filter === state.filter);
+  });
+
+  if (items.length === 0) {
+    document.getElementById("cardCode").textContent = "항목 없음";
+    document.getElementById("cardIndex").textContent = "0 / 0";
+    document.getElementById("clozeArea").innerHTML = "선택한 필터에 해당하는 문제가 없습니다.";
+    document.getElementById("flashFront").textContent = "항목 없음";
+    document.getElementById("flashBack").textContent = "";
+    document.getElementById("imageSlot").style.display = "none";
+  } else {
+    const item = items[state.currentIndex];
+    const isMastered = !!state.mastered[item.id];
+    document.getElementById("cardCode").textContent = item.code;
+    document.getElementById("cardIndex").textContent = `${state.currentIndex + 1} / ${items.length}`;
+    document.getElementById("clozeArea").innerHTML = renderClozeText(item.cloze);
+    document.getElementById("flashFront").textContent = item.q;
+    document.getElementById("flashBack").textContent = item.a;
+    document.getElementById("flashBackWrap").classList.remove("show");
+    renderImageSlot(item);
+
+    const btnText = isMastered ? "마스터 해제" : "마스터 체크";
+    document.getElementById("masterBtnCloze").textContent = btnText;
+    document.getElementById("masterBtnFlash").textContent = btnText;
+    document.getElementById("masterBtnCloze").className = `btn ${isMastered ? "btn-warning" : "btn-success"}`;
+    document.getElementById("masterBtnFlash").className = `btn ${isMastered ? "btn-warning" : "btn-success"}`;
+  }
+
+  renderListView(items);
+}
+
+function renderListView(items) {
+  const lv = document.getElementById("listView");
+  lv.style.display = state.listOpen ? "block" : "none";
+  if (!state.listOpen) return;
+  lv.innerHTML = items.map((item, idx) => `
+    <div class="list-item ${state.mastered[item.id] ? "mastered" : ""}" onclick="jumpTo(${idx})">
+      <div>
+        <div class="list-item-title">${item.code} ${item.type === "table" ? "🖼️" : ""}</div>
+        <div class="list-item-sub">${item.q}</div>
+      </div>
+      <span>${state.mastered[item.id] ? "✅" : "⬜"}</span>
+    </div>
+  `).join("");
+}
+
+function jumpTo(idx) {
+  state.currentIndex = idx;
+  state.listOpen = false;
+  document.getElementById("listToggleBtn").textContent = "목록 보기";
+  renderAll();
+}
+
+function toggleListView() {
+  state.listOpen = !state.listOpen;
+  document.getElementById("listToggleBtn").textContent = state.listOpen ? "목록 닫기" : "목록 보기";
+  renderAll();
+}
+
+function changeTopic(id) {
+  state.topicId = id;
+  state.currentIndex = 0;
+  renderAll();
+}
+
+function setMode(m) {
+  state.mode = m;
+  renderAll();
+}
+
+function setFilter(f) {
+  state.filter = f;
+  state.currentIndex = 0;
+  renderAll();
+}
+
+function revealAllBlanks() {
+  document.querySelectorAll("#clozeArea .blank").forEach(el => el.classList.add("revealed"));
+}
+
+function toggleFlashAnswer() {
+  document.getElementById("flashBackWrap").classList.toggle("show");
+}
+
+function toggleMaster() {
+  const items = getFilteredItems();
+  if (!items.length) return;
+  const item = items[state.currentIndex];
+  if (state.mastered[item.id]) delete state.mastered[item.id];
+  else state.mastered[item.id] = true;
+  saveProgress();
+}
+
+function prevCard() {
+  const items = getFilteredItems();
+  if (!items.length) return;
+  state.currentIndex = (state.currentIndex - 1 + items.length) % items.length;
+  renderAll();
+}
+
+function nextCard() {
+  const items = getFilteredItems();
+  if (!items.length) return;
+  state.currentIndex = (state.currentIndex + 1) % items.length;
+  renderAll();
+}
+
+function openSettings() {
+  document.getElementById("inputUserId").value = state.userId;
+  document.getElementById("inputExam1").value = state.exam1;
+  document.getElementById("inputExam2").value = state.exam2;
+  document.getElementById("inputFirebaseUrl").value = state.firebaseUrl;
+  document.getElementById("settingsModal").classList.add("open");
+}
+
+function closeSettings() {
+  document.getElementById("settingsModal").classList.remove("open");
+}
+
+function saveSettings() {
+  const newId = document.getElementById("inputUserId").value.trim() || "default";
+  state.userId = newId;
+  state.exam1 = document.getElementById("inputExam1").value;
+  state.exam2 = document.getElementById("inputExam2").value;
+  state.firebaseUrl = document.getElementById("inputFirebaseUrl").value.trim();
+
+  localStorage.setItem("fire_userId", state.userId);
+  localStorage.setItem("fire_exam1", state.exam1);
+  localStorage.setItem("fire_exam2", state.exam2);
+  localStorage.setItem("fire_firebaseUrl", state.firebaseUrl);
+
+  loadProgressLocal();
+  closeSettings();
+  syncFromFirebase();
+}
+
+function resetProgress() {
+  if (!confirm("현재 주제의 마스터 진도율을 초기화하시겠습니까?")) return;
+  const topic = getCurrentTopic();
+  topic.items.forEach(i => delete state.mastered[i.id]);
+  saveProgress();
+  closeSettings();
+}
+
+// 초기화 실행
+loadProgressLocal();
+renderAll();
+if (state.firebaseUrl) syncFromFirebase();
+</script>
+</body>
+</html>
