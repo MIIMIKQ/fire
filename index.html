@@ -112,7 +112,7 @@
           </div>
           <div>
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-white">소방시설관리사 · 화재안전기준 마스터 (NFTC 101)</h1>
-            <p class="text-[11px] sm:text-xs font-medium text-slate-400">소화기구 및 자동소화장치 · 제2조 기술기준 전 조항 무누락 · 클라우드 실시간 동기화</p>
+            <p class="text-[11px] sm:text-xs font-medium text-slate-400">소화기구 및 자동소화장치 · 제2조 기술기준 전 조항 무누락 · GitHub 이미지 연동</p>
           </div>
         </div>
 
@@ -199,8 +199,8 @@
           <p id="summaryMasteredText" class="text-base sm:text-lg font-extrabold text-white">0 / 34</p>
         </div>
         <div class="bg-[#0b1120] rounded-xl border border-slate-800/80 px-4 py-3 text-center">
-          <p class="text-[11px] font-semibold text-slate-400 mb-1">등록된 표 이미지</p>
-          <p id="summaryImagesText" class="text-base sm:text-lg font-extrabold text-white">0 / 4</p>
+          <p class="text-[11px] font-semibold text-slate-400 mb-1">연결된 표 이미지 (GitHub)</p>
+          <p id="summaryImagesText" class="text-base sm:text-lg font-extrabold text-white">4개 경로</p>
         </div>
       </div>
     </section>
@@ -694,7 +694,14 @@
     let auth = null;
     let currentUser = null;
 
-    let imageCache = {}; // { tableId: dataUrl }
+    // GitHub 저장소 정적 이미지 경로 매핑 (images/nftc101/ 폴더에 파일 업로드)
+    const GITHUB_IMAGE_PATHS = {
+      table_2_1_1_1: './images/nftc101/table_2_1_1_1.png',
+      table_2_1_1_2: './images/nftc101/table_2_1_1_2.png',
+      table_2_1_1_3: './images/nftc101/table_2_1_1_3.png',
+      table_2_1_2_4_3: './images/nftc101/table_2_1_2_4_3.png'
+    };
+
     let examDates = { d1: '', d2: '' };
     let memorizedIds = new Set(); // 암기 완료 기준 (빈칸 넣기)
     let masteredIds = new Set();  // 마스터한 카드 (플래시카드)
@@ -755,29 +762,7 @@
     function subscribeToCloudData() {
       if (!currentUser || !db) return;
 
-      // 1) 표 이미지 실시간 구독
-      const imagesCol = collection(db, 'artifacts', appId, 'public', 'data', 'nftc101_images');
-      onSnapshot(
-        imagesCol,
-        (snapshot) => {
-          const nextCache = {};
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            if (data && data.dataUrl) {
-              nextCache[docSnap.id] = data.dataUrl;
-            }
-          });
-          imageCache = nextCache;
-          renderAll();
-          setSyncStatus('connected', '클라우드 동기화됨');
-        },
-        (error) => {
-          console.error('이미지 구독 오류:', error);
-          setSyncStatus('error', '이미지 동기화 오류');
-        }
-      );
-
-      // 2) 시험일 D-Day 설정 실시간 구독
+      // 1) 시험일 D-Day 설정 실시간 구독
       const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'nftc101_settings', 'examDates');
       onSnapshot(
         settingsDoc,
@@ -794,7 +779,7 @@
         }
       );
 
-      // 3) 학습 진도율 실시간 구독 (암기 완료 기준 + 마스터한 카드)
+      // 2) 학습 진도율 실시간 구독 (암기 완료 기준 + 마스터한 카드)
       const progressDoc = doc(db, 'artifacts', appId, 'public', 'data', 'nftc101_progress', 'status');
       onSnapshot(
         progressDoc,
@@ -978,45 +963,34 @@
 
     function renderTableSlotHTML(tableId, tableTitle) {
       if (!tableId) return '';
-      const imgUrl = imageCache[tableId];
+      const imgUrl = GITHUB_IMAGE_PATHS[tableId] || `./images/nftc101/${tableId}.png`;
       const safeTitle = escapeHtml(tableTitle || tableId);
+      const safeFileName = `${tableId}.png`;
 
-      // 이미지가 등록된 경우: 안내 문구나 업로드 박스 없이 실제 고화질 사진 즉시 크게 렌더링
-      if (imgUrl) {
-        return `
-          <div class="mt-4 rounded-2xl border border-slate-700/80 bg-[#0b1120] overflow-hidden shadow-lg">
-            <div class="flex items-center justify-between gap-2 px-3 py-2 bg-[#111827]/90 border-b border-slate-800">
-              <span class="text-xs font-bold text-slate-200 truncate">
-                ${safeTitle}
-              </span>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-action="zoom" data-table-id="${tableId}" data-table-title="${safeTitle}" title="크게 보기" class="px-2 py-1 rounded-md text-[11px] font-bold bg-slate-800 border border-slate-700 text-slate-200 hover:border-rose-400 hover:text-white transition">
-                  🔍 확대
-                </button>
-                <button type="button" data-action="upload" data-table-id="${tableId}" title="이미지 교체" class="px-2 py-1 rounded-md text-[11px] font-bold bg-slate-800 border border-slate-700 text-slate-200 hover:border-blue-400 hover:text-white transition">
-                  🔄 교체
-                </button>
-                <button type="button" data-action="delete" data-table-id="${tableId}" title="이미지 삭제" class="px-2 py-1 rounded-md text-[11px] font-bold bg-rose-950/60 text-rose-300 border border-rose-800/80 hover:bg-rose-900/70 transition">
-                  🗑️ 삭제
-                </button>
-              </div>
-            </div>
-            <div class="p-2 bg-slate-950 cursor-zoom-in" data-action="zoom" data-table-id="${tableId}" data-table-title="${safeTitle}">
-              <img src="${imgUrl}" alt="${safeTitle}" class="w-full max-h-[560px] object-contain mx-auto rounded-lg" />
+      return `
+        <div class="mt-4 rounded-2xl border border-slate-700/80 bg-[#0b1120] overflow-hidden shadow-lg">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 bg-[#111827]/90 border-b border-slate-800">
+            <span class="text-xs font-bold text-slate-200 truncate">
+              ${safeTitle}
+            </span>
+            <button type="button" data-action="zoom" data-table-id="${tableId}" data-table-title="${safeTitle}" title="크게 보기" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-800 border border-slate-700 text-slate-200 hover:border-rose-400 hover:text-white transition shrink-0">
+              🔍 확대
+            </button>
+          </div>
+          <div class="p-2 bg-slate-950 cursor-zoom-in" data-action="zoom" data-table-id="${tableId}" data-table-title="${safeTitle}">
+            <img
+              src="${imgUrl}"
+              alt="${safeTitle}"
+              class="w-full max-h-[560px] object-contain mx-auto rounded-lg"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            />
+            <div class="hidden py-6 px-4 text-center rounded-lg border border-dashed border-slate-700 bg-[#0b1120]/80">
+              <p class="text-xs font-bold text-amber-300 mb-1">GitHub 이미지 파일을 아직 찾지 못했습니다</p>
+              <p class="text-[11px] text-slate-400">
+                저장소의 <code class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">images/nftc101/${safeFileName}</code> 경로에 파일을 올려주세요.
+              </p>
             </div>
           </div>
-        `;
-      }
-
-      // 이미지가 아직 없는 경우에만 업로드 버튼 노출
-      return `
-        <div class="mt-4 rounded-2xl border-2 border-dashed border-slate-700 bg-[#0b1120]/50 p-5 text-center">
-          <p class="text-xs font-bold text-slate-200 mb-1">${safeTitle}</p>
-          <p class="text-[11px] text-slate-400 mb-3">원본 표/그래프 이미지를 한 번 올리면 모든 기기에서 사진이 즉시 표시됩니다.</p>
-          <button type="button" data-action="upload" data-table-id="${tableId}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition active:scale-95">
-            <span>📤</span>
-            <span>클라우드 이미지 넣기</span>
-          </button>
         </div>
       `;
     }
@@ -1052,7 +1026,7 @@
       const total = NFTC_DATA.length;
       const memCount = NFTC_DATA.filter((item) => memorizedIds.has(item.id)).length;
       const mastCount = NFTC_DATA.filter((item) => masteredIds.has(item.id)).length;
-      const imgCount = ['table_2_1_1_1', 'table_2_1_1_2', 'table_2_1_1_3', 'table_2_1_2_4_3'].filter((id) => Boolean(imageCache[id])).length;
+      const totalTables = Object.keys(GITHUB_IMAGE_PATHS).length;
 
       // 전체 진행률 = (암기 완료 + 마스터한 카드) / (전체 * 2)
       const percent = total > 0 ? Math.round(((memCount + mastCount) / (total * 2)) * 100) : 0;
@@ -1061,7 +1035,7 @@
       document.getElementById('overallProgressBar').style.width = `${percent}%`;
       document.getElementById('summaryMemorizedText').textContent = `${memCount} / ${total}`;
       document.getElementById('summaryMasteredText').textContent = `${mastCount} / ${total}`;
-      document.getElementById('summaryImagesText').textContent = `${imgCount} / 4`;
+      document.getElementById('summaryImagesText').textContent = `${totalTables}개 경로`;
     }
 
     function renderTopicGrid() {
@@ -1428,40 +1402,12 @@
         }
 
         const tableId = actionEl.getAttribute('data-table-id');
-        if (action === 'upload') {
-          pendingUploadTableId = tableId;
-          const fileInput = document.getElementById('globalImageInput');
-          fileInput.value = '';
-          fileInput.click();
-        } else if (action === 'delete') {
-          await deleteImageFromCloud(tableId);
-          showToast('클라우드에서 이미지가 삭제되었습니다.');
-        } else if (action === 'zoom') {
+        if (action === 'zoom') {
           const title = actionEl.getAttribute('data-table-title') || '표 이미지';
-          const imgUrl = imageCache[tableId];
-          if (imgUrl) {
-            document.getElementById('lightboxTitle').textContent = title;
-            document.getElementById('lightboxImg').src = imgUrl;
-            document.getElementById('lightboxModal').classList.remove('hidden');
-          }
-        }
-      });
-
-      // File Input Change (Compress & Save Image to Cloud)
-      document.getElementById('globalImageInput').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file || !pendingUploadTableId) return;
-        const targetTableId = pendingUploadTableId;
-        pendingUploadTableId = null;
-        try {
-          showToast('이미지 최적화 및 업로드 중...');
-          const compressedDataUrl = await compressImageToDataUrl(file);
-          await saveImageToCloud(targetTableId, compressedDataUrl);
-          showToast('고화질 이미지가 클라우드에 동기화되었습니다.');
-        } catch (err) {
-          console.error('이미지 업로드 오류:', err);
-          setSyncStatus('error', '업로드 실패');
-          showToast('이미지 업로드 중 오류가 발생했습니다.');
+          const imgUrl = GITHUB_IMAGE_PATHS[tableId] || `./images/nftc101/${tableId}.png`;
+          document.getElementById('lightboxTitle').textContent = title;
+          document.getElementById('lightboxImg').src = imgUrl;
+          document.getElementById('lightboxModal').classList.remove('hidden');
         }
       });
 
