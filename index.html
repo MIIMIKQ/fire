@@ -1,562 +1,1052 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>화재안전기준(NFPC·NFTC) 암기 마스터</title>
+  <title>소방시설관리사 화재안전기준 암기장 - NFTC 101</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Pretendard / Inter Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-hover: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #ef4444;
-      --accent-soft: rgba(239, 68, 68, 0.15);
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --border: #334155;
-      --cloze-bg: #334155;
+    /* 3D Flashcard Flip Animation */
+    .perspective {
+      perspective: 1200px;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 16px;
+    .rotate-y-180 {
+      transform: rotateY(180deg);
     }
-    .dday-bar {
-      background: linear-gradient(135deg, #991b1b, #ef4444);
-      border-radius: 14px;
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    /* Cloze Blank Button Styling */
+    .cloze-btn {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.25);
-    }
-    .dday-title { font-size: 14px; opacity: 0.9; }
-    .dday-count { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
-    .dday-controls { display: flex; gap: 8px; align-items: center; }
-    .dday-controls input {
-      background: rgba(255,255,255,0.18);
-      border: 1px solid rgba(255,255,255,0.35);
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    header h1 {
-      margin: 6px 0 4px;
-      font-size: 22px;
-    }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .stat-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
-    .stat-num { font-size: 18px; font-weight: 700; }
-    .stat-label { font-size: 11px; color: var(--muted); }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .toolbar input[type="search"] {
-      flex: 1;
-      min-width: 180px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-    }
-    button {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      transition: 0.15s;
-    }
-    button:hover { background: var(--card-hover); }
-    button.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .badge {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: #fca5a5;
-      font-weight: 700;
-    }
-    .code-ref { font-size: 12px; color: var(--muted); margin-left: 6px; }
-    .card-q { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
-    .card-a {
-      font-size: 14.5px;
-      color: #e2e8f0;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 10px;
-    }
-    .cloze {
-      display: inline-block;
-      min-width: 56px;
-      padding: 0 6px;
-      margin: 0 2px;
-      border-radius: 6px;
-      background: var(--cloze-bg);
-      color: transparent;
-      cursor: pointer;
-      user-select: none;
-      border-bottom: 2px dashed var(--accent);
-      transition: 0.15s;
-    }
-    .cloze.revealed {
-      color: #fde047;
-      background: rgba(234, 179, 8, 0.15);
-      border-bottom-color: #fde047;
-      font-weight: 700;
-    }
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .btn-know.active { background: var(--ok); border-color: var(--ok); color: #052e16; }
-    .btn-mid.active { background: var(--warn); border-color: var(--warn); color: #451a03; }
-    .btn-dont.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .star-btn { font-size: 16px; padding: 4px 8px; border-radius: 8px; }
-    .star-btn.starred { color: #facc15; border-color: #facc15; }
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      display: none;
       justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 50;
+      min-width: 3.2rem;
+      padding: 0.1rem 0.55rem;
+      margin: 0.1rem 0.15rem;
+      border-radius: 0.45rem;
+      font-weight: 700;
+      font-size: 0.92em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      vertical-align: baseline;
     }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 560px;
-      padding: 18px;
+    .cloze-hidden {
+      background-color: #e2e8f0;
+      color: #475569;
+      border: 1px dashed #94a3b8;
     }
-    .modal h3 { margin-top: 0; }
-    .modal label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-    .modal input, .modal select, .modal textarea {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 14px;
+    .dark .cloze-hidden {
+      background-color: #334155;
+      color: #cbd5e1;
+      border: 1px dashed #64748b;
     }
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 14px;
+    .cloze-hidden:hover {
+      background-color: #fecdd3;
+      color: #be123c;
+      border-color: #f43f5e;
     }
-    .hidden { display: none !important; }
-    @media (max-width: 600px) {
-      .stats { grid-template-columns: repeat(2, 1fr); }
+    .dark .cloze-hidden:hover {
+      background-color: #4c0519;
+      color: #fda4af;
+      border-color: #fb7185;
+    }
+    .cloze-revealed {
+      background-color: #ffe4e6;
+      color: #be123c;
+      border: 1px solid #fda4af;
+    }
+    .dark .cloze-revealed {
+      background-color: rgba(225, 29, 72, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <!-- D-Day -->
-    <div class="dday-bar">
-      <div>
-        <div class="dday-title">소방시설관리사 1차 시험까지</div>
-        <div class="dday-count" id="ddayText">D-Day 계산중...</div>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-rose-200 selection:text-rose-900">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col gap-3">
+      <!-- Top Row: Title + D-Day Badges + Theme Toggle -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center text-white shadow-md shadow-rose-500/20">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">소방시설관리사 화재안전기준</h1>
+            <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">NFTC 101 소화기구 및 자동소화장치 (제2조 기술기준 전 문항)</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- D-Day Settings Toggle Button -->
+          <button id="toggleDdayBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+            <span>📅 시험일 설정</span>
+          </button>
+          <!-- Dark/Light Theme Toggle -->
+          <button id="themeToggleBtn" type="button" aria-label="테마 전환" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
       </div>
-      <div class="dday-controls">
-        <input type="date" id="examDateInput" />
-        <button onclick="saveExamDate()">저장</button>
+
+      <!-- D-Day Display Row -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800">
+          <span>1차</span>
+          <span id="dday1Badge" class="font-extrabold">미설정</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800">
+          <span>2차</span>
+          <span id="dday2Badge" class="font-extrabold">미설정</span>
+        </span>
+        <span class="ml-auto text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">
+          총 <strong id="totalCountText" class="text-slate-800 dark:text-slate-200">0</strong>조항 · 이미지 슬롯 <strong class="text-slate-800 dark:text-slate-200">4</strong>개
+        </span>
+      </div>
+
+      <!-- Collapsible D-Day Date Inputs -->
+      <div id="ddayPanel" class="hidden pt-2 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+          <span class="text-xs font-bold text-blue-700 dark:text-blue-300 whitespace-nowrap">1차 시험일</span>
+          <input id="examDate1" type="date" class="bg-transparent text-xs sm:text-sm font-medium focus:outline-none dark:[color-scheme:dark]" />
+        </label>
+        <label class="flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+          <span class="text-xs font-bold text-rose-700 dark:text-rose-300 whitespace-nowrap">2차 시험일</span>
+          <input id="examDate2" type="date" class="bg-transparent text-xs sm:text-sm font-medium focus:outline-none dark:[color-scheme:dark]" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 py-5 pb-24">
+    <!-- Mode Tabs & Controls -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+      <!-- Exactly 2 Learning Mode Tabs -->
+      <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 self-start">
+        <button id="tabCloze" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-sm bg-white text-slate-900 dark:bg-slate-700 dark:text-white">
+          ✏️ 빈칸 넣기 (Cloze)
+        </button>
+        <button id="tabFlashcard" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          🗂️ 플래시 카드
+        </button>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="flex flex-wrap items-center gap-2 flex-1 md:justify-end">
+        <div class="relative flex-1 min-w-[180px] max-w-xs">
+          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input id="searchInput" type="text" placeholder="조항 번호, 키워드 검색..." class="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500" />
+        </div>
+        <button id="tableOnlyBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-rose-400 transition">
+          <span>🖼️</span>
+          <span>표만 보기</span>
+        </button>
       </div>
     </div>
 
-    <header>
-      <h1>🔥 화재안전기준(NFPC·NFTC) 암기 마스터</h1>
-      <div class="sub">수계/가스계 공통사항 · 소화 · 경보 · 피난 · 소화용수 · 소화활동 · 2026 개정 반영</div>
-    </header>
+    <!-- ==========================================
+         MODE 1: CLOZE (빈칸 넣기)
+    =========================================== -->
+    <section id="clozeSection">
+      <!-- Cloze Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="text-xs text-slate-600 dark:text-slate-400">
+          필터 결과: <strong id="clozeCount" class="text-rose-600 dark:text-rose-400">0</strong>개 조항
+          <span class="mx-1.5 text-slate-300 dark:text-slate-700">|</span>
+          빈칸 <strong id="clozeRevealedStat" class="text-slate-900 dark:text-slate-100">0 / 0</strong> 확인됨
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="revealAllBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900/60 transition">
+            전체 정답 보기
+          </button>
+          <button id="hideAllBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition">
+            전체 가리기
+          </button>
+        </div>
+      </div>
 
-    <div class="stats">
-      <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-label">전체 카드</div></div>
-      <div class="stat-box"><div class="stat-num" id="statKnown" style="color:var(--ok)">0</div><div class="stat-label">완벽함</div></div>
-      <div class="stat-box"><div class="stat-num" id="statDont" style="color:var(--accent)">0</div><div class="stat-label">모름/복습필요</div></div>
-      <div class="stat-box"><div class="stat-num" id="statRate">0%</div><div class="stat-label">암기율</div></div>
+      <!-- Cards Container -->
+      <div id="clozeList" class="space-y-4"></div>
+    </section>
+
+    <!-- ==========================================
+         MODE 2: FLASHCARD (플래시 카드)
+    =========================================== -->
+    <section id="flashcardSection" class="hidden">
+      <!-- Progress & Shuffle -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+          <span id="fcProgressText" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 whitespace-nowrap">1 / 34</span>
+          <div class="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="fcProgressBar" class="h-full bg-gradient-to-r from-rose-500 to-orange-500 rounded-full transition-all duration-300" style="width: 5%"></div>
+          </div>
+        </div>
+        <button id="fcShuffleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          <span>🔀</span>
+          <span>셔플</span>
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div id="fcEmpty" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+        <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">검색 조건에 맞는 조항이 없습니다.</p>
+      </div>
+
+      <!-- 3D Card Area -->
+      <div id="fcStage" class="perspective max-w-3xl mx-auto">
+        <div id="fcInner" class="preserve-3d relative w-full min-h-[360px] sm:min-h-[400px] cursor-pointer">
+          <!-- Front Face -->
+          <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-10 flex flex-col items-center justify-center text-center">
+            <span id="fcFrontBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 mb-4">
+              2.1.1.1
+            </span>
+            <h2 id="fcFrontTitle" class="text-xl sm:text-2xl font-extrabold leading-snug text-slate-900 dark:text-white mb-3">
+              조항 제목
+            </h2>
+            <p id="fcFrontSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md">
+              클릭하여 전체 원문과 표 이미지를 확인하세요
+            </p>
+            <div class="mt-8 text-[11px] font-semibold text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+              <span>🔄 탭하여 뒤집기</span>
+            </div>
+          </div>
+
+          <!-- Back Face -->
+          <div class="backface-hidden rotate-y-180 absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border-2 border-rose-200 dark:border-rose-900/60 shadow-lg p-5 sm:p-8 flex flex-col overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <span id="fcBackBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                2.1.1.1
+              </span>
+              <span class="text-[11px] text-slate-400">다시 탭하면 앞면</span>
+            </div>
+            <div id="fcBackContent" class="text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 flex-1"></div>
+            <div id="fcBackImageSlot" class="mt-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="flex items-center justify-center gap-3 mt-5">
+        <button id="fcPrevBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition active:scale-95">
+          ← 이전
+        </button>
+        <button id="fcFlipBtn" type="button" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20 transition active:scale-95">
+          정답 보기
+        </button>
+        <button id="fcNextBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition active:scale-95">
+          다음 →
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden File Input for Image Upload -->
+  <input id="globalImageInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Lightbox Modal for Enlarged Table Image -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-5xl w-full max-h-[92vh] flex flex-col bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <h3 id="lightboxTitle" class="text-sm font-bold text-white truncate pr-4">이미지 확대 보기</h3>
+        <button id="closeLightboxBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          닫기 ✕
+        </button>
+      </div>
+      <div class="p-2 overflow-auto flex items-center justify-center bg-slate-950 flex-1">
+        <img id="lightboxImg" src="" alt="확대 이미지" class="max-w-full max-h-[78vh] object-contain rounded-lg" />
+      </div>
     </div>
-
-    <!-- 모드 & 검색 -->
-    <div class="toolbar">
-      <input type="search" id="searchInput" placeholder="조문, 설비명, 수치 검색 (예: 0.17, 옥상수조, 1.5m)..." oninput="render()" />
-      <button id="modeCloze" class="active" onclick="setMode('cloze')">빈칸 모드</button>
-      <button id="modeFlash" onclick="setMode('flash')">플래시카드</button>
-      <button id="starFilterBtn" onclick="toggleStarFilter()">★ 별표만</button>
-      <button id="dontFilterBtn" onclick="toggleDontFilter()">모름만</button>
-    </div>
-
-    <!-- 분류 탭 -->
-    <div class="tabs" id="categoryTabs"></div>
-
-    <!-- 유틸리티 -->
-    <div class="toolbar">
-      <button onclick="revealAll(true)">전체 빈칸 보기</button>
-      <button onclick="revealAll(false)">전체 빈칸 가리기</button>
-      <button onclick="openAddModal()">+ 내 자료 추가</button>
-      <button onclick="exportData()">JSON 백업</button>
-      <button onclick="document.getElementById('importFile').click()">JSON 복원</button>
-      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
-    </div>
-
-    <div id="cardList"></div>
   </div>
 
-  <!-- 자료 추가 모달 -->
-  <div class="modal-bg" id="addModal">
-    <div class="modal">
-      <h3>새 암기 카드 추가</h3>
-      <label>분류</label>
-      <select id="newCat">
-        <option value="공통사항">공통사항</option>
-        <option value="소화설비">소화설비</option>
-        <option value="경보설비">경보설비</option>
-        <option value="피난구조설비">피난구조설비</option>
-        <option value="소화용수설비">소화용수설비</option>
-        <option value="소화활동설비">소화활동설비</option>
-        <option value="2026개정">2026개정</option>
-      </select>
-      <label>기준 코드 / 출처 (예: NFTC 102)</label>
-      <input type="text" id="newRef" placeholder="예: NFTC 102 2.2.1" />
-      <label>질문 / 항목명</label>
-      <input type="text" id="newQ" placeholder="예: 옥내소화전 노즐선단 방수압력 및 방수량" />
-      <label>내용 (빈칸으로 만들 부분은 {{정답}} 형태로 감싸주세요)</label>
-      <textarea id="newA" rows="4" placeholder="예: 방수압력은 {{0.17 MPa}} 이상, 방수량은 {{130 L/min}} 이상일 것."></textarea>
-      <div class="modal-footer">
-        <button onclick="closeAddModal()">취소</button>
-        <button class="active" onclick="addNewCard()">저장하기</button>
-      </div>
-    </div>
-  </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
 
   <script>
-    const STORAGE_KEY = "fire_manager_nfpc_github_v1";
-    const CATEGORIES = ["전체", "공통사항", "소화설비", "경보설비", "피난구조설비", "소화용수설비", "소화활동설비", "2026개정"];
-
-    const DEFAULT_CARDS = [
-     // === [1단계] 수계소화설비 공통사항: 수원 ===
-      { id: "cm_w1", cat: "공통사항", ref: "공통 수원 1~2.", q: "옥상수조 설치 제외 대상 (7가지 + 1)", a: "① {{지하층}}만 있는 건축물 ② {{고가수조}}를 가압송수장치로 설치 ③ 수원이 최상층 방수구/헤드보다 높은 위치 ④ 건축물 높이 지표면으로부터 {{10m}} 이하 ⑤ 주펌프와 동등 이상 성능의 별도 펌프(내연기관 연동 또는 비상전원 연결) ⑥ 학교·공장·창고시설(동결 우려, 보호판 부착 수동기동스위치, 옥내소화전) ⑦ {{가압수조}} 설치 ⑧ 옥상이 없는 건축물/공작물(ESFR에 한함)" },
-      { id: "cm_w2", cat: "공통사항", ref: "공통 수원 3.", q: "고층건축물(NFTC 604) 옥상수조 설치 제외 가능 경우", a: "일반 제외 사유에도 불구하고 고층건축물은 {{고가수조}} 설치 경우와 {{수원이 최상층 방수구/헤드보다 높은 위치}}인 경우를 제외하고는 반드시 유효수량의 {{3분의 1}} 이상을 옥상에 설치해야 한다." },
-      { id: "cm_w3", cat: "공통사항", ref: "공통 수원 4.", q: "2개 이상 특정소방대상물에서 옥상수조를 1개만 설치할 수 있는 조건", a: "연결된 배관을 통하여 상시 소화수를 공급할 수 있는 구조인 경우, 부지 내 대지의 고저차와 동별 층수를 고려하여 지표면에서 높이가 {{가장 높은 동}}의 옥상에 설치하면 된다." },
-      { id: "cm_w4", cat: "공통사항", ref: "공통 수원 5.", q: "소화설비 수조를 일반용수와 겸용할 수 있는 조건 (예외 설비 포함)", a: "해당 설비 풋밸브/흡수구(고가수조는 급수구)를 다른 설비보다 {{낮은 위치}}에 설치한 때 겸용 가능. 단, {{미분무소화설비}}는 반드시 전용수조로 해야 하며, 상수도직결형 간이SP는 수돗물을 수원으로 한다." },
-      { id: "cm_w5", cat: "공통사항", ref: "공통 수원 6.", q: "겸용수조의 유효수량 산정 기준", a: "일반용수 흡수구(또는 풋밸브/급수구)의 {{하단}}으로부터 소화용수 흡수구(또는 풋밸브/급수구)의 {{상단}}까지의 수량." },
-      { id: "cm_w6", cat: "공통사항", ref: "공통 수원 7.", q: "소화설비용 수조 설치기준 (점검·표지·부대설비)", a: "① 점검에 편리한 곳(주변 약 {{50~60cm}} 이상) ② 동결방지조치 ③ 외측에 {{수위계}} 설치(불가피 시 맨홀로 확인) ④ 상단이 바닥보다 높으면 {{고정식 사다리}} ⑤ 실내 설치 시 {{조명설비}} ⑥ 밑 부분에 청소용 {{배수밸브/배수관}} ⑦ 외측에 \"○○소화설비용 수조\" 표지(겸용 시 겸용설비명 병기) ⑧ 배관 접속부에 \"○○소화설비용 배관\" 표지" },
-      { id: "cm_w7", cat: "공통사항", ref: "공통 수원 8.", q: "미분무소화설비 수조 추가 기준 (재질·수질·필터)", a: "① 재질: 냉간 압연 스테인리스 강판 {{STS304}} 이상 ② 용접찌꺼기 제거 및 부식 없는 용접 ③ 수질: {{먹는물관리법 제5조}} 적합 ④ 배관 연결부/주배관 유입측에 청소구 있는 필터·스트레이너 설치 ⑤ 필터/스트레이너 메쉬는 헤드 오리피스 지름의 {{80%}} 이하" },
-
-      // === [1단계] 수계소화설비 공통사항: 가압송수장치 ===
-      { id: "cm_p1", cat: "공통사항", ref: "공통 가압 1.", q: "주펌프를 반드시 전동기 펌프로 설치해야 하는 설비 (3가지)", a: "{{옥내소화전설비}}, {{스프링클러설비}}, {{포소화설비}}의 주펌프는 전동기에 따른 펌프로 설치해야 한다." },
-      { id: "cm_p2", cat: "공통사항", ref: "공통 가압 1.1~1.2", q: "가압송수장치(펌프) 설치장소 및 보온재 기준", a: "쉽게 접근·점검 가능(600mm 이상 공간 권장), 화재·침수 우려 없는 곳, 동결방지조치. 단, 포소화설비 가압송수장치 보온재는 {{난연재료}} 성능 이상일 것." },
-      { id: "cm_p3", cat: "공통사항", ref: "공통 가압 1.3", q: "다른 소화설비와 펌프 겸용 불가 설비", a: "원칙은 전용이나 성능 지장 없을 시 겸용 가능. 단, {{미분무소화설비}}의 펌프는 다른 소화설비와 겸용하지 않는다." },
-      { id: "cm_p4", cat: "공통사항", ref: "공통 가압 1.4", q: "펌프 토출측·흡입측 계측기 설치 위치 및 생략 조건", a: "토출측: {{체크밸브 이전}} 펌프 플랜지 가까운 곳에 {{압력계}} / 흡입측: {{연성계 또는 진공계}}. 단, 수원의 수위가 펌프보다 높거나 {{수직회전축펌프}}는 연성계/진공계 생략 가능." },
-      { id: "cm_p5", cat: "공통사항", ref: "공통 가압 1.5", q: "펌프 성능시험 3대 운전점 기준", a: "체절운전(유량 0%) 시 정격토출압력의 {{140%}} 초과 금지, 정격운전(100%) 시 정격압력 이상, 정격토출량의 {{150%}} 운전 시 정격토출압력의 {{65%}} 이상. ({{충압펌프}} 제외)" },
-      { id: "cm_p6", cat: "공통사항", ref: "공통 가압 1.6", q: "순환배관(릴리프밸브) 설치 목적 및 기준", a: "체절운전 시 {{수온 상승}} 방지(공동현상·임펠러 파손 예방). 체크밸브와 펌프 사이에서 분기한 구경 {{20mm}} 이상 배관에 {{체절압력 미만}}에서 개방되는 릴리프밸브 설치. (순환배관에 개폐밸브 설치 절대 금지, 충압펌프 제외)" },
-      { id: "cm_p7", cat: "공통사항", ref: "공통 가압 1.7.1", q: "동결 우려 장소 수동기동방식(ON/OFF 스위치) 허용 대상", a: "옥내소화전: {{학교·공장·창고시설}}(옥상수조 설치 대상 제외) / 옥외소화전: {{아파트·업무시설·학교·전시시설·공장·창고시설·종교시설}}" },
-      { id: "cm_p8", cat: "공통사항", ref: "공통 가압 1.8~1.9", q: "압력챔버 및 물올림장치 용적·배관 기준", a: "압력챔버 용적: {{100L}} 이상 / 물올림장치(수원이 펌프보다 낮을 때): 전용수조 유효수량 {{100L}} 이상, 급수배관 구경 {{15mm}} 이상." },
-      { id: "cm_p9", cat: "공통사항", ref: "공통 가압 1.10", q: "충압펌프 토출압력 및 토출량 기준", a: "토출압력: 최고위 호스접결구/살수장치 자연압보다 최소 {{0.2 MPa}} 더 크거나 가압송수장치 정격토출압력과 같게 설정. 토출량: 정상적인 누설량보다 작아서는 안 됨." },
-      { id: "cm_p10", cat: "공통사항", ref: "공통 가압 1.11.4", q: "내연기관 소화펌프 연료량(최소 운전시간)", a: "일반: {{20분}} 이상 / 층수 30~49층: {{40분}} 이상 / 50층 이상: {{60분}} 이상." },
-      { id: "cm_p11", cat: "공통사항", ref: "공통 가압 1.13~1.14", q: "가압송수장치 정지 방식 및 부식방지 재질", a: "기동 후 {{자동으로 정지되지 않도록}} 할 것(수동 정지, 단 충압펌프·간이SP 제외). 부식·고착 방지 재질: 임펠러는 {{청동 또는 스테인리스}}, 펌프축은 {{스테인리스}} 등." },
-      { id: "cm_p12", cat: "공통사항", ref: "공통 가압 2.", q: "고가수조 필요낙차(H) 계산식", a: "옥내소화전: {{h1 + h2 + 17}} / 옥외소화전: {{h1 + h2 + 25}} / 스프링클러·간이SP: {{h1 + 10}}" },
-      { id: "cm_p13", cat: "공통사항", ref: "공통 가압 3.", q: "압력수조 필요압력(P) 계산식 및 부속설비", a: "옥내소화전: {{p1+p2+p3+0.17}} MPa / 옥외소화전: {{p1+p2+p3+0.25}} MPa / SP·간이SP: {{p1+p2+0.1}} MPa. 부속: 수위계·급수관·배수관·급기관·맨홀·압력계·안전장치·{{자동식 공기압축기}}." },
-      { id: "cm_p14", cat: "공통사항", ref: "공통 가압 5.", q: "가압수조 설치장소 및 유지시간", a: "방수압·방수량을 {{20분}} 이상 유지(간이SP 일반은 10분). 가압수조 및 가압원은 {{건축법 시행령 제46조}}에 따른 방화구획 된 장소에 설치." },
-      { id: "cm_p15", cat: "공통사항", ref: "공통 가압 8.", q: "연결송수관설비(70m 이상) 성능시험 수조 및 수동스위치", a: "수조 유효수량: 정격토출량의 {{150%}}로 {{5분}} 이상 방수량. 수동스위치 {{2개}} 이상 설치하되 1개는 송수구로부터 {{5m}} 이내, 바닥 높이 {{0.8~1.5m}}, 두께 {{1.5mm}} 이상 강판함." },
-
-      // === [1단계] 수계소화설비 공통사항: 배관 등 ===
-      { id: "cm_b1", cat: "공통사항", ref: "공통 배관 1.", q: "사용압력 1.2 MPa 기준 배관 및 용접 방식", a: "1.2 MPa 미만: {{KS D 3507}}(탄소강관), {{KS D 5301}}(구리관-습식만), {{KS D 3576/3595}}(STS), {{KS D 4311}}(덕타일주철관). 1.2 MPa 이상: {{KS D 3562}}(압력배관용), {{KS D 3583}}(아크용접). STS 용접은 {{TIG(텅스텐 불활성 가스 아크 용접)}}." },
-      { id: "cm_b2", cat: "공통사항", ref: "공통 배관 2.", q: "소방용 합성수지배관 설치 가능 장소 (3곳)", a: "① 지하에 {{매설}} ② 다른 부분과 {{내화구조}}로 구획된 덕트/피트 내부 ③ 천장과 반자를 {{불연·준불연재료}}로 설치하고 내부에 항상 소화수가 채워진({{습식}}) 경우." },
-      { id: "cm_b3", cat: "공통사항", ref: "공통 배관 4.2", q: "펌프 흡입측 배관에 사용 금지 개폐밸브", a: "급수차단 개폐밸브는 {{개폐표시형}}이어야 하며, 펌프 흡입측에는 유체저항·공동현상 방지를 위해 {{버터플라이밸브}} 외의 개폐표시형밸브(OS&Y 게이트밸브 등)를 설치해야 한다." },
-      { id: "cm_b4", cat: "공통사항", ref: "공통 배관 6.", q: "탬퍼스위치 설치 대상 및 배선", a: "SP·간이SP·ESFR·물분무·미분무·포소화설비 급수개폐밸브에 설치(잠길 시 감시제어반/수신기 표시·경보, 동작·도통시험 가능). 배선은 {{내화전선 또는 내열전선}}. ({{옥내소화전}}은 의무 아님)" },
-      { id: "cm_b5", cat: "공통사항", ref: "공통 배관 7.", q: "수리계산 시 배관 유속 제한", a: "스프링클러 등: 가지배관 {{6 m/s}}, 그 밖의 배관 {{10 m/s}} 이하 / 옥내소화전 주배관: {{4 m/s}} 이하." },
-      { id: "cm_b6", cat: "공통사항", ref: "공통 배관 8~9.", q: "옥내소화전 배관 최소 구경 (일반 / 호스릴 / 연결송수관 겸용)", a: "일반: 가지배관 {{40mm}}, 수직배관 {{50mm}} 이상 / 호스릴: 가지배관 {{25mm}}, 수직배관 {{32mm}} 이상 / 연결송수관 겸용: 주배관 {{100mm}}, 방수구 연결배관 {{65mm}} 이상." },
-      { id: "cm_b7", cat: "공통사항", ref: "공통 배관 10.", q: "펌프 흡입측 배관 공기고임 방지 및 스트레이너", a: "레듀샤는 상부가 평평한 {{편심 레듀샤}} 사용. 수조가 펌프보다 낮으면 각 펌프(충압펌프 포함)마다 {{별도}} 흡입배관 설치. 여과망 구멍은 최대 {{12.7mm}} 이하 권장." },
-      { id: "cm_b8", cat: "공통사항", ref: "공통 배관 11.1", q: "성능시험배관 밸브 순서 및 직관부 거리", a: "펌프 토출측 개폐밸브 이전 분기 → 전단 {{개폐밸브}}(게이트) → {{유량측정장치}}(정격의 {{175%}} 이상) → 후단 {{유량조절밸브}}(글로브). 직관부는 상류 {{8D}} 이상, 하류 {{5D}} 이상 권장." },
-      { id: "cm_b9", cat: "공통사항", ref: "공통 배관 13~14.", q: "배관 보온재 난연성능 및 배관 식별 표시", a: "보온재는 {{난연재료}} 성능 이상. 배관 또는 보온재 표면은 {{KS A 0503}} 또는 {{적색}}으로 표시." },
-      { id: "cm_b10", cat: "공통사항", ref: "공통 배관 16.", q: "가지배관 배열 및 ESFR 가지배관 사이 거리", a: "토너먼트 방식 금지, 한쪽 헤드 {{8개}} 이하. 단, {{압축공기포소화설비}}는 토너먼트 방식(등거리). ESFR 가지배관 사이 거리는 {{2.4~3.7m}}(천장고 9.1~13.7m는 {{2.4~3.1m}})." },
-      { id: "cm_b11", cat: "공통사항", ref: "공통 배관 19.", q: "교차배관 구경·청소구·하향식 헤드 분기", a: "교차배관은 가지배관과 수평 또는 밑에 설치, 최소구경 {{40mm}} 이상. 청소구는 교차배관 끝에 {{40mm}} 이상 개폐밸브. 하향식 헤드 접속배관은 가지배관 {{상부}} 분기(먹는물 기준 적합+덮개 있는 저수조는 측면·하부 가능)." },
-      { id: "cm_b12", cat: "공통사항", ref: "공통 배관 22.", q: "유수검지장치 시험장치 설치 위치 및 구경", a: "습식·부압식·ESFR: 유수검지장치 {{2차측}} / 건식: {{가장 먼 가지배관 끝}}(내용적 {{2,840L}} 초과 시 개방 후 {{1분}} 이내 방수). 배관 구경: 일반 {{25mm}}(ESFR {{32mm}}) 이상." },
-      { id: "cm_b13", cat: "공통사항", ref: "공통 배관 24~26.", q: "행거 간격·수직배수배관 구경·배관 기울기", a: "행거: 가지 {{3.5m}}, 교차·수평주행 {{4.5m}} 이내마다(상향식 헤드와 {{8cm}} 이상 이격). 수직배수배관: {{50mm}} 이상. 기울기: 건식/준비작동식/일제살수식 수평주행 {{1/500}}, 가지 {{1/250}} 이상 상향. 개방형 연결살수 수평주행 {{1/100}} 이상." },
+    /* =====================================================================
+       1. NFTC 101 데이터 (제0조 일반사항 제외, 제2조 기술기준 전 조항 무누락)
+       ===================================================================== */
+    const NFTC_DATA = [
+      {
+        id: '2.1.1.1',
+        category: '2.1.1 소화기구 설치기준',
+        title: '소화약제별 적응성 (표 2.1.1.1)',
+        text: '특정소방대상물의 설치장소에 따라 {{표 2.1.1.1}}에 적합한 종류의 것으로 할 것',
+        tableId: 'table_2_1_1_1',
+        tableTitle: '표 2.1.1.1 소화기구의 소화약제별 적응성 <개정 2024. 7. 25.>'
+      },
+      {
+        id: '2.1.1.2',
+        category: '2.1.1 소화기구 설치기준',
+        title: '특정소방대상물 별 소화기구 능력단위 (표 2.1.1.2)',
+        text: '특정소방대상물에 따른 소화기구의 능력단위는 {{표 2.1.1.2}}의 기준에 따를 것',
+        tableId: 'table_2_1_1_2',
+        tableTitle: '표 2.1.1.2 특정소방대상물 별 소화기구의 능력단위'
+      },
+      {
+        id: '2.1.1.3',
+        category: '2.1.1 소화기구 설치기준',
+        title: '부속용도별 추가 소화기구 및 자동소화장치 (표 2.1.1.3)',
+        text: '2.1.1.2에 따른 능력단위 외에 {{표 2.1.1.3}}에 따라 부속용도별로 사용되는 부분에 대하여는 소화기구 및 자동소화장치를 추가하여 설치할 것',
+        tableId: 'table_2_1_1_3',
+        tableTitle: '표 2.1.1.3 부속용도별로 추가해야 할 소화기구 및 자동소화장치 <개정 2023. 8. 9.>, <개정 2024. 1. 1.>, <개정 2024. 7. 25.>'
+      },
+      {
+        id: '2.1.1.4.1',
+        category: '2.1.1 소화기 설치기준',
+        title: '각 층 및 구획된 거실 배치 기준',
+        text: '특정소방대상물의 각 층마다 설치하되, 각층이 {{2 이상}}의 거실로 구획된 경우에는 각 층마다 설치하는 것 외에 바닥면적이 {{33 ㎡}} 이상으로 구획된 각 거실에도 배치할 것 <개정 2024. 1. 1.>'
+      },
+      {
+        id: '2.1.1.4.2',
+        category: '2.1.1 소화기 설치기준',
+        title: '소화기 보행거리 기준',
+        text: '특정소방대상물의 각 부분으로부터 1개의 소화기까지의 보행거리가 소형소화기의 경우에는 {{20 m}} 이내, 대형소화기의 경우에는 {{30 m}} 이내가 되도록 배치할 것. 다만, 가연성물질이 없는 작업장의 경우에는 작업장의 실정에 맞게 보행거리를 완화하여 배치할 수 있다.'
+      },
+      {
+        id: '2.1.1.5',
+        category: '2.1.1 소화기 설치기준',
+        title: '간이소화용구의 능력단위 제한',
+        text: '능력단위가 {{2단위}} 이상이 되도록 소화기를 설치해야 할 특정소방대상물 또는 그 부분에 있어서는 간이소화용구의 능력단위가 전체 능력단위의 {{2분의 1}}을 초과하지 않게 할 것. 다만, {{노유자시설}}의 경우에는 그렇지 않다.'
+      },
+      {
+        id: '2.1.1.6',
+        category: '2.1.1 소화기 설치기준',
+        title: '소화기구 비치 높이 및 표지 기준',
+        text: '소화기구({{자동확산소화기}}를 제외한다)는 거주자 등이 손쉽게 사용할 수 있는 장소에 바닥으로부터 높이 {{1.5 m}} 이하의 곳에 비치하고, 소화기에 있어서는 "{{소화기}}", 투척용소화용구에 있어서는 "{{투척용소화용구}}", 마른모래에 있어서는 "{{소화용모래}}", 팽창질석 및 팽창진주암에 있어서는 "{{소화질석}}"이라고 표시한 표지를 보기 쉬운 곳에 부착할 것. 다만, 소화기 및 투척용소화용구의 표지는 「{{축광표지}}의 성능인증 및 제품검사의 기술기준」에 적합한 축광식표지로 설치하고, {{주차장}}의 경우 표지를 바닥으로부터 {{1.5 m 이상}}의 높이에 설치할 것'
+      },
+      {
+        id: '2.1.1.7.1',
+        category: '2.1.1 자동확산소화기',
+        title: '자동확산소화기 설치기준 (1)',
+        text: '자동확산소화기 설치기준 1) 방호대상에 소화약제가 {{유효하게 방출}}될 수 있도록 설치할 것'
+      },
+      {
+        id: '2.1.1.7.2',
+        category: '2.1.1 자동확산소화기',
+        title: '자동확산소화기 설치기준 (2)',
+        text: '자동확산소화기 설치기준 2) 작동에 지장이 없도록 {{견고하게 고정}}할 것'
+      },
+      {
+        id: '2.1.2.1.1',
+        category: '2.1.2.1 주거용 주방자동소화장치',
+        title: '소화약제 방출구 설치기준',
+        text: '소화약제 방출구는 {{환기구}}(주방에서 발생하는 열기류 등을 밖으로 배출하는 장치를 말한다. 이하 같다)의 {{청소부분}}과 분리되어 있어야 하며, 형식승인 받은 {{유효설치 높이}} 및 {{방호면적}}에 따라 설치할 것'
+      },
+      {
+        id: '2.1.2.1.2',
+        category: '2.1.2.1 주거용 주방자동소화장치',
+        title: '감지부 설치기준',
+        text: '감지부는 형식승인 받은 {{유효한 높이 및 위치}}에 설치할 것'
+      },
+      {
+        id: '2.1.2.1.3',
+        category: '2.1.2.1 주거용 주방자동소화장치',
+        title: '차단장치 설치기준',
+        text: '차단장치(전기 또는 가스)는 {{상시 확인 및 점검}}이 가능하도록 설치할 것'
+      },
+      {
+        id: '2.1.2.1.4',
+        category: '2.1.2.1 주거용 주방자동소화장치',
+        title: '가스용 탐지부 설치위치',
+        text: '가스용 주방자동소화장치를 사용하는 경우 탐지부는 {{수신부}}와 분리하여 설치하되, 공기보다 가벼운 가스를 사용하는 경우에는 천장 면으로부터 {{30 cm 이하}}의 위치에 설치하고, 공기보다 무거운 가스를 사용하는 장소에는 바닥면으로부터 {{30 cm 이하}}의 위치에 설치할 것'
+      },
+      {
+        id: '2.1.2.1.5',
+        category: '2.1.2.1 주거용 주방자동소화장치',
+        title: '수신부 설치장소',
+        text: '수신부는 주위의 {{열기류 또는 습기}} 등과 주위온도에 영향을 받지 않고 사용자가 상시 볼 수 있는 장소에 설치할 것'
+      },
+      {
+        id: '2.1.2.2.1',
+        category: '2.1.2.2 상업용 주방자동소화장치',
+        title: '설계 매뉴얼 적합 설치',
+        text: '소화장치는 조리기구의 종류별로 성능인증을 받은 {{설계 매뉴얼}}에 적합하게 설치할 것'
+      },
+      {
+        id: '2.1.2.2.2',
+        category: '2.1.2.2 상업용 주방자동소화장치',
+        title: '감지부 설치기준',
+        text: '감지부는 성능인증을 받은 {{유효높이 및 위치}}에 설치할 것'
+      },
+      {
+        id: '2.1.2.2.3',
+        category: '2.1.2.2 상업용 주방자동소화장치',
+        title: '차단장치 설치기준',
+        text: '차단장치(전기 또는 가스)는 {{상시 확인 및 점검}}이 가능하도록 설치할 것'
+      },
+      {
+        id: '2.1.2.2.4',
+        category: '2.1.2.2 상업용 주방자동소화장치',
+        title: '후드 분사헤드 설치기준',
+        text: '후드에 설치되는 분사헤드는 후드의 {{가장 긴 변}}의 길이까지 방출될 수 있도록 소화약제의 방출 방향 및 거리를 고려하여 설치할 것'
+      },
+      {
+        id: '2.1.2.2.5',
+        category: '2.1.2.2 상업용 주방자동소화장치',
+        title: '덕트 분사헤드 설치기준',
+        text: '덕트에 설치되는 분사헤드는 성능인증을 받은 {{길이 이내}}로 설치할 것'
+      },
+      {
+        id: '2.1.2.3.1',
+        category: '2.1.2.3 캐비닛형자동소화장치',
+        title: '분사헤드(방출구) 설치 높이',
+        text: '분사헤드(방출구)의 설치 높이는 방호구역의 바닥으로부터 형식승인을 받은 범위 내에서 {{유효하게 소화약제를 방출}}시킬 수 있는 높이에 설치할 것'
+      },
+      {
+        id: '2.1.2.3.2',
+        category: '2.1.2.3 캐비닛형자동소화장치',
+        title: '화재감지기 설치기준',
+        text: '화재감지기는 방호구역 내의 천장 또는 옥내에 면하는 부분에 설치하되 「자동화재탐지설비 및 시각경보장치의 화재안전기술기준(NFTC 203)」 {{2.4(감지기)}}에 적합하도록 설치할 것'
+      },
+      {
+        id: '2.1.2.3.3',
+        category: '2.1.2.3 캐비닛형자동소화장치',
+        title: '화재감지기 작동 방식',
+        text: '방호구역 내의 {{화재감지기의 감지}}에 따라 작동되도록 할 것'
+      },
+      {
+        id: '2.1.2.3.4',
+        category: '2.1.2.3 캐비닛형자동소화장치',
+        title: '교차회로방식 설치',
+        text: '화재감지기의 회로는 {{교차회로방식}}으로 설치할 것. 다만, 화재감지기를 「자동화재탐지설비 및 시각경보장치의 화재안전기술기준(NFTC 203)」 2.4.1 단서의 각 감지기로 설치하는 경우에는 그렇지 않다.'
+      },
+      {
+        id: '2.1.2.3.5',
+        category: '2.1.2.3 캐비닛형자동소화장치',
+        title: '화재감지기 1개 담당 바닥면적',
+        text: '교차회로 내의 각 화재감지기회로별로 설치된 화재감지기 1개가 담당하는 바닥면적은 「자동화재탐지설비 및 시각경보장치의 화재안전기술기준(NFTC 203)」 {{2.4.3.5, 2.4.3.8 및 2.4.3.10}}에 따른 바닥면적으로 할 것'
+      },
+      {
+        id: '2.1.2.3.6',
+        category: '2.1.2.3 캐비닛형자동소화장치',
+        title: '개구부 및 통기구 자동폐쇄장치',
+        text: '개구부 및 통기구(환기장치를 포함한다. 이하 같다)를 설치한 것에 있어서는 소화약제가 {{방출되기 전}}에 해당 개구부 및 통기구를 자동으로 폐쇄할 수 있도록 할 것. 다만, 가스압에 의하여 폐쇄되는 것은 소화약제 방출과 {{동시에 폐쇄}}할 수 있다.'
+      },
+      {
+        id: '2.1.2.3.7',
+        category: '2.1.2.3 캐비닛형자동소화장치',
+        title: '고정 기준',
+        text: '작동에 지장이 없도록 {{견고하게 고정}}할 것'
+      },
+      {
+        id: '2.1.2.3.8',
+        category: '2.1.2.3 캐비닛형자동소화장치',
+        title: '소화성능 기준',
+        text: '구획된 장소의 {{방호체적 이상}}을 방호할 수 있는 소화성능이 있을 것'
+      },
+      {
+        id: '2.1.2.4.1',
+        category: '2.1.2.4 가스·분말·고체에어로졸 자동소화장치',
+        title: '소화약제 방출구 설치범위',
+        text: '소화약제 방출구는 형식승인을 받은 {{유효설치범위}} 내에 설치할 것'
+      },
+      {
+        id: '2.1.2.4.2',
+        category: '2.1.2.4 가스·분말·고체에어로졸 자동소화장치',
+        title: '방호구역 내 제품 수량',
+        text: '자동소화장치는 방호구역 내에 형식승인 된 {{1개의 제품}}을 설치할 것. 이 경우 연동방식으로서 하나의 형식으로 형식승인을 받은 경우에는 1개의 제품으로 본다.'
+      },
+      {
+        id: '2.1.2.4.3',
+        category: '2.1.2.4 가스·분말·고체에어로졸 자동소화장치',
+        title: '최고주위온도에 따른 감지부 표시온도 (표 2.1.2.4.3)',
+        text: '감지부는 형식승인 된 유효설치범위 내에 설치해야 하며 설치장소의 평상시 최고주위온도에 따라 다음 {{표 2.1.2.4.3}}에 따른 표시온도의 것으로 설치할 것. 다만, {{열감지선}}의 감지부는 형식승인 받은 최고주위온도범위 내에 설치해야 한다.',
+        tableId: 'table_2_1_2_4_3',
+        tableTitle: '표 2.1.2.4.3 설치장소의 평상시 최고주위온도에 따른 감지부의 표시온도'
+      },
+      {
+        id: '2.1.2.4.4',
+        category: '2.1.2.4 가스·분말·고체에어로졸 자동소화장치',
+        title: '화재감지기 겸용 시 준용 기준',
+        text: '2.1.2.4.3에도 불구하고 화재감지기를 감지부로 사용하는 경우에는 2.1.2.3의 {{2.1.2.3.2부터 2.1.2.3.5}}까지의 설치방법에 따를 것'
+      },
+      {
+        id: '2.1.3',
+        category: '2.1.3 설치 제한',
+        title: '이산화탄소·할로겐화합물 소화기구 설치 제한',
+        text: '{{이산화탄소}} 또는 {{할로겐화합물}}을 방출하는 소화기구(자동확산소화기를 제외한다)는 지하층이나 무창층 또는 밀폐된 거실로서 그 바닥면적이 {{20 ㎡ 미만}}의 장소에는 설치할 수 없다. 다만, 배기를 위한 {{유효한 개구부}}가 있는 장소인 경우에는 그렇지 않다.'
+      },
+      {
+        id: '2.2.1',
+        category: '2.2 소화기의 감소',
+        title: '소형소화기 감소 기준',
+        text: '소형소화기를 설치해야 할 특정소방대상물 또는 그 부분에 {{옥내소화전설비·스프링클러설비·물분무등소화설비·옥외소화전설비}} 또는 {{대형소화기}}를 설치한 경우에는 해당 설비의 유효범위의 부분에 대하여는 2.1.1.2 및 2.1.1.3에 따른 소형소화기의 {{3분의 2}}(대형소화기를 둔 경우에는 {{2분의 1}})를 감소할 수 있다. 다만, 층수가 {{11층 이상}}인 부분, 근린생활시설, 위락시설, 문화 및 집회시설, 운동시설, 판매시설, 운수시설, 숙박시설, 노유자시설, 의료시설, 업무시설({{무인변전소}}를 제외한다), 방송통신시설, 교육연구시설, 항공기 및 자동차 관련 시설, 관광 휴게시설은 그렇지 않다.'
+      },
+      {
+        id: '2.2.2',
+        category: '2.2 소화기의 감소',
+        title: '대형소화기 설치 면제 기준',
+        text: '대형소화기를 설치해야 할 특정소방대상물 또는 그 부분에 {{옥내소화전설비·스프링클러설비·물분무등소화설비}} 또는 {{옥외소화전설비}}를 설치한 경우에는 해당 설비의 유효범위 안의 부분에 대하여는 대형소화기를 {{설치하지 않을 수 있다}}.'
+      }
     ];
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      examDate: "2027-05-15",
-      cards: DEFAULT_CARDS,
-      progress: {}, // id: "know" | "mid" | "dont"
-      stars: {}     // id: true
-    };
+    /* =====================================================================
+       2. IndexedDB (고화질 표 이미지 영구 저장소)
+       ===================================================================== */
+    const DB_NAME = 'FireSafetyStudyDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'tableImages';
+    let db = null;
+    let imageCache = {}; // { tableId: dataUrl }
 
-    let currentCat = "전체";
-    let mode = "cloze";
-    let onlyStars = false;
-    let onlyDont = false;
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateStats();
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
     }
 
-    function updateDDay() {
-      const input = document.getElementById("examDateInput");
-      input.value = state.examDate || "2027-05-15";
-      const target = new Date(input.value + "T00:00:00");
+    function saveImageToDB(tableId, dataUrl) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(dataUrl, tableId);
+        tx.oncomplete = () => {
+          imageCache[tableId] = dataUrl;
+          resolve();
+        };
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function deleteImageFromDB(tableId) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(tableId);
+        tx.oncomplete = () => {
+          delete imageCache[tableId];
+          resolve();
+        };
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function loadAllImagesFromDB() {
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.openCursor();
+        req.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            imageCache[cursor.key] = cursor.value;
+            cursor.continue();
+          } else {
+            resolve();
+          }
+        };
+        req.onerror = () => resolve();
+      });
+    }
+
+    /* =====================================================================
+       3. 상태 관리 (App State)
+       ===================================================================== */
+    let currentMode = 'cloze'; // 'cloze' | 'flashcard'
+    let searchQuery = '';
+    let tableOnly = false;
+    let revealedSet = new Set(); // key: `${item.id}_${blankIndex}`
+    let fcItems = [...NFTC_DATA];
+    let fcIndex = 0;
+    let fcFlipped = false;
+    let pendingUploadTableId = null;
+
+    /* =====================================================================
+       4. 유틸리티 함수
+       ===================================================================== */
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+      }, 2200);
+    }
+
+    function getFilteredData() {
+      const q = searchQuery.trim().toLowerCase();
+      return NFTC_DATA.filter((item) => {
+        if (tableOnly && !item.tableId) return false;
+        if (!q) return true;
+        return (
+          item.id.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.title.toLowerCase().includes(q) ||
+          item.text.toLowerCase().includes(q) ||
+          (item.tableTitle && item.tableTitle.toLowerCase().includes(q))
+        );
+      });
+    }
+
+    function countTotalBlanks(list) {
+      let total = 0;
+      let revealed = 0;
+      list.forEach((item) => {
+        const matches = item.text.match(/\{\{[^}]+\}\}/g);
+        if (matches) {
+          matches.forEach((_, idx) => {
+            total++;
+            if (revealedSet.has(`${item.id}_${idx}`)) revealed++;
+          });
+        }
+      });
+      return { total, revealed };
+    }
+
+    // Cloze 마크업 렌더링
+    function renderClozeText(item) {
+      let blankIdx = 0;
+      return escapeHtml(item.text).replace(/\{\{([^}]+)\}\}/g, (_, answer) => {
+        const key = `${item.id}_${blankIdx++}`;
+        const isRev = revealedSet.has(key);
+        return `<button type="button" data-cloze-key="${key}" class="cloze-btn ${isRev ? 'cloze-revealed' : 'cloze-hidden'}" title="클릭하여 정답 확인/가리기">${isRev ? answer : '?'}</button>`;
+      });
+    }
+
+    // 원문 텍스트 렌더링 (플래시카드 뒷면용)
+    function renderPlainHighlightText(text) {
+      return escapeHtml(text).replace(/\{\{([^}]+)\}\}/g, (_, answer) => {
+        return `<mark class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200 font-bold">${answer}</mark>`;
+      });
+    }
+
+    // 표 이미지 슬롯 HTML 생성
+    function renderTableSlotHTML(tableId, tableTitle) {
+      if (!tableId) return '';
+      const imgUrl = imageCache[tableId];
+      const safeTitle = escapeHtml(tableTitle || tableId);
+
+      if (imgUrl) {
+        return `
+          <div class="mt-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                <span>🖼️</span> ${safeTitle}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="zoom" data-table-id="${tableId}" data-table-title="${safeTitle}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 transition">
+                  크게 보기
+                </button>
+                <button type="button" data-action="upload" data-table-id="${tableId}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition">
+                  교체
+                </button>
+                <button type="button" data-action="delete" data-table-id="${tableId}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition">
+                  삭제
+                </button>
+              </div>
+            </div>
+            <div class="rounded-xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 cursor-zoom-in" data-action="zoom" data-table-id="${tableId}" data-table-title="${safeTitle}">
+              <img src="${imgUrl}" alt="${safeTitle}" class="w-full max-h-[380px] object-contain mx-auto" />
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="mt-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/30 p-5 text-center">
+          <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">${safeTitle}</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">원본 표/그래프 고화질 이미지를 업로드하면 브라우저(IndexedDB)에 영구 저장됩니다.</p>
+          <button type="button" data-action="upload" data-table-id="${tableId}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition active:scale-95">
+            <span>📤</span>
+            <span>고화질 이미지 넣기</span>
+          </button>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       5. D-Day 계산 및 저장
+       ===================================================================== */
+    function formatDDay(dateStr) {
+      if (!dateStr) return '미설정';
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-      const el = document.getElementById("ddayText");
-      if (diff > 0) el.textContent = `D-${diff}`;
-      else if (diff === 0) el.textContent = "D-DAY (오늘 시험!)";
-      else el.textContent = `D+${Math.abs(diff)}`;
+      const target = new Date(dateStr + 'T00:00:00');
+      const diffMs = target - today;
+      const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+      if (diffDays === 0) return 'D-Day';
+      if (diffDays > 0) return `D-${diffDays}`;
+      return `D+${Math.abs(diffDays)}`;
     }
 
-    function saveExamDate() {
-      const val = document.getElementById("examDateInput").value;
-      if (!val) return;
-      state.examDate = val;
-      saveState();
-      updateDDay();
+    function updateDDayUI() {
+      const d1 = localStorage.getItem('fire_exam_date_1') || '';
+      const d2 = localStorage.getItem('fire_exam_date_2') || '';
+      document.getElementById('examDate1').value = d1;
+      document.getElementById('examDate2').value = d2;
+      document.getElementById('dday1Badge').textContent = formatDDay(d1);
+      document.getElementById('dday2Badge').textContent = formatDDay(d2);
     }
 
-    function renderTabs() {
-      const wrap = document.getElementById("categoryTabs");
-      wrap.innerHTML = "";
-      CATEGORIES.forEach(cat => {
-        const btn = document.createElement("button");
-        const count = cat === "전체" ? state.cards.length : state.cards.filter(c => c.cat === cat).length;
-        btn.textContent = `${cat} (${count})`;
-        btn.className = currentCat === cat ? "active" : "";
-        btn.onclick = () => { currentCat = cat; renderTabs(); render(); };
-        wrap.appendChild(btn);
-      });
-    }
+    /* =====================================================================
+       6. 렌더링 (빈칸 넣기 / 플래시카드)
+       ===================================================================== */
+    function renderClozeList() {
+      const list = getFilteredData();
+      const container = document.getElementById('clozeList');
+      document.getElementById('clozeCount').textContent = list.length;
 
-    function setMode(m) {
-      mode = m;
-      document.getElementById("modeCloze").classList.toggle("active", m === "cloze");
-      document.getElementById("modeFlash").classList.toggle("active", m === "flash");
-      render();
-    }
+      const stats = countTotalBlanks(list);
+      document.getElementById('clozeRevealedStat').textContent = `${stats.revealed} / ${stats.total}`;
 
-    function toggleStarFilter() {
-      onlyStars = !onlyStars;
-      document.getElementById("starFilterBtn").classList.toggle("active", onlyStars);
-      render();
-    }
-
-    function toggleDontFilter() {
-      onlyDont = !onlyDont;
-      document.getElementById("dontFilterBtn").classList.toggle("active", onlyDont);
-      render();
-    }
-
-    function updateStats() {
-      const total = state.cards.length;
-      const known = state.cards.filter(c => state.progress[c.id] === "know").length;
-      const dont = state.cards.filter(c => state.progress[c.id] === "dont").length;
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statKnown").textContent = known;
-      document.getElementById("statDont").textContent = dont;
-      document.getElementById("statRate").textContent = total ? Math.round((known / total) * 100) + "%" : "0%";
-    }
-
-    function formatCloze(text) {
-      return text.replace(/\{\{(.*?)\}\}/g, '<span class="cloze" onclick="this.classList.toggle(\'revealed\')">$1</span>');
-    }
-
-    function formatPlain(text) {
-      return text.replace(/\{\{(.*?)\}\}/g, '<strong style="color:#fde047">$1</strong>');
-    }
-
-    function setProgress(id, status) {
-      state.progress[id] = state.progress[id] === status ? null : status;
-      saveState();
-      render();
-    }
-
-    function toggleStar(id) {
-      if (state.stars[id]) delete state.stars[id];
-      else state.stars[id] = true;
-      saveState();
-      render();
-    }
-
-    function revealAll(show) {
-      document.querySelectorAll(".cloze").forEach(el => {
-        el.classList.toggle("revealed", show);
-      });
-      if (mode === "flash") {
-        document.querySelectorAll(".flash-ans").forEach(el => {
-          el.classList.toggle("hidden", !show);
-        });
-      }
-    }
-
-    function render() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const list = document.getElementById("cardList");
-      list.innerHTML = "";
-
-      const filtered = state.cards.filter(c => {
-        if (currentCat !== "전체" && c.cat !== currentCat) return false;
-        if (onlyStars && !state.stars[c.id]) return false;
-        if (onlyDont && state.progress[c.id] !== "dont") return false;
-        if (q) {
-          const hay = (c.cat + " " + c.ref + " " + c.q + " " + c.a).toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">조건에 맞는 카드가 없습니다.</div>`;
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+            <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">검색 조건에 맞는 조항이 없습니다.</p>
+          </div>
+        `;
         return;
       }
 
-      filtered.forEach(c => {
-        const p = state.progress[c.id];
-        const starred = !!state.stars[c.id];
-        const div = document.createElement("div");
-        div.className = "card";
-        const bodyHtml = mode === "cloze"
-          ? `<div class="card-a">${formatCloze(c.a)}</div>`
-          : `<button onclick="this.nextElementSibling.classList.toggle('hidden')" style="width:100%;margin-bottom:8px;">정답 보기 / 숨기기</button>
-             <div class="card-a flash-ans hidden">${formatPlain(c.a)}</div>`;
-
-        div.innerHTML = `
-          <div class="card-top">
-            <div>
-              <span class="badge">${c.cat}</span>
-              <span class="code-ref">${c.ref || ""}</span>
+      container.innerHTML = list.map((item) => `
+        <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 transition hover:border-slate-300 dark:hover:border-slate-700">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/70">
+                ${escapeHtml(item.id)}
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                ${escapeHtml(item.category)}
+              </span>
             </div>
-            <button class="star-btn ${starred ? "starred" : ""}" onclick="toggleStar('${c.id}')">${starred ? "★" : "☆"}</button>
+            ${item.tableId ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200 dark:border-amber-800">표 이미지 슬롯</span>` : ''}
           </div>
-          <div class="card-q">${c.q}</div>
-          ${bodyHtml}
-          <div class="card-actions">
-            <button class="btn-know ${p === "know" ? "active" : ""}" onclick="setProgress('${c.id}','know')">완벽함</button>
-            <button class="btn-mid ${p === "mid" ? "active" : ""}" onclick="setProgress('${c.id}','mid')">애매함</button>
-            <button class="btn-dont ${p === "dont" ? "active" : ""}" onclick="setProgress('${c.id}','dont')">모름</button>
-          </div>
-        `;
-        list.appendChild(div);
+          <p class="text-sm sm:text-[15.5px] leading-8 text-slate-800 dark:text-slate-100 break-keep">
+            ${renderClozeText(item)}
+          </p>
+          ${renderTableSlotHTML(item.tableId, item.tableTitle)}
+        </article>
+      `).join('');
+    }
+
+    function syncFlashcardList(resetIndex = false) {
+      fcItems = getFilteredData();
+      if (resetIndex || fcIndex >= fcItems.length) {
+        fcIndex = 0;
+        fcFlipped = false;
+      }
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const stage = document.getElementById('fcStage');
+      const empty = document.getElementById('fcEmpty');
+      const progressText = document.getElementById('fcProgressText');
+      const progressBar = document.getElementById('fcProgressBar');
+
+      if (fcItems.length === 0) {
+        stage.classList.add('hidden');
+        empty.classList.remove('hidden');
+        progressText.textContent = '0 / 0';
+        progressBar.style.width = '0%';
+        return;
+      }
+
+      stage.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      const item = fcItems[fcIndex];
+      progressText.textContent = `${fcIndex + 1} / ${fcItems.length}`;
+      progressBar.style.width = `${((fcIndex + 1) / fcItems.length) * 100}%`;
+
+      document.getElementById('fcFrontBadge').textContent = item.id;
+      document.getElementById('fcFrontTitle').textContent = item.title;
+      document.getElementById('fcFrontSub').textContent = item.category;
+
+      document.getElementById('fcBackBadge').textContent = `${item.id} · ${item.category}`;
+      document.getElementById('fcBackContent').innerHTML = renderPlainHighlightText(item.text);
+      document.getElementById('fcBackImageSlot').innerHTML = renderTableSlotHTML(item.tableId, item.tableTitle);
+
+      const inner = document.getElementById('fcInner');
+      const flipBtn = document.getElementById('fcFlipBtn');
+      if (fcFlipped) {
+        inner.classList.add('rotate-y-180');
+        flipBtn.textContent = '질문 보기';
+      } else {
+        inner.classList.remove('rotate-y-180');
+        flipBtn.textContent = '정답 보기';
+      }
+    }
+
+    function renderAll() {
+      renderClozeList();
+      syncFlashcardList(false);
+    }
+
+    /* =====================================================================
+       7. 이벤트 바인딩
+       ===================================================================== */
+    function bindEvents() {
+      // Theme Toggle
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const savedTheme = localStorage.getItem('fire_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        themeIcon.textContent = '☀️';
+      }
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('fire_theme', isDark ? 'dark' : 'light');
+        themeIcon.textContent = isDark ? '☀️' : '🌙';
+      });
+
+      // D-Day Panel Toggle
+      document.getElementById('toggleDdayBtn').addEventListener('click', () => {
+        document.getElementById('ddayPanel').classList.toggle('hidden');
+      });
+      document.getElementById('examDate1').addEventListener('change', (e) => {
+        localStorage.setItem('fire_exam_date_1', e.target.value);
+        updateDDayUI();
+        showToast('1차 시험일이 저장되었습니다.');
+      });
+      document.getElementById('examDate2').addEventListener('change', (e) => {
+        localStorage.setItem('fire_exam_date_2', e.target.value);
+        updateDDayUI();
+        showToast('2차 시험일이 저장되었습니다.');
+      });
+
+      // Mode Tabs
+      const tabCloze = document.getElementById('tabCloze');
+      const tabFlashcard = document.getElementById('tabFlashcard');
+      const clozeSection = document.getElementById('clozeSection');
+      const flashcardSection = document.getElementById('flashcardSection');
+
+      const activeTabClasses = ['bg-white', 'text-slate-900', 'dark:bg-slate-700', 'dark:text-white', 'shadow-sm'];
+      const inactiveTabClasses = ['text-slate-600', 'dark:text-slate-400'];
+
+      tabCloze.addEventListener('click', () => {
+        currentMode = 'cloze';
+        clozeSection.classList.remove('hidden');
+        flashcardSection.classList.add('hidden');
+        tabCloze.classList.add(...activeTabClasses);
+        tabCloze.classList.remove(...inactiveTabClasses);
+        tabFlashcard.classList.remove(...activeTabClasses);
+        tabFlashcard.classList.add(...inactiveTabClasses);
+        renderClozeList();
+      });
+
+      tabFlashcard.addEventListener('click', () => {
+        currentMode = 'flashcard';
+        flashcardSection.classList.remove('hidden');
+        clozeSection.classList.add('hidden');
+        tabFlashcard.classList.add(...activeTabClasses);
+        tabFlashcard.classList.remove(...inactiveTabClasses);
+        tabCloze.classList.remove(...activeTabClasses);
+        tabCloze.classList.add(...inactiveTabClasses);
+        syncFlashcardList(false);
+      });
+
+      // Search & Table Only Filter
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderClozeList();
+        syncFlashcardList(true);
+      });
+
+      document.getElementById('tableOnlyBtn').addEventListener('click', (e) => {
+        tableOnly = !tableOnly;
+        const btn = e.currentTarget;
+        if (tableOnly) {
+          btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600', 'dark:bg-rose-600', 'dark:border-rose-600');
+          btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300');
+        } else {
+          btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600', 'dark:bg-rose-600', 'dark:border-rose-600');
+          btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300');
+        }
+        renderClozeList();
+        syncFlashcardList(true);
+      });
+
+      // Reveal / Hide All Cloze
+      document.getElementById('revealAllBtn').addEventListener('click', () => {
+        getFilteredData().forEach((item) => {
+          const matches = item.text.match(/\{\{[^}]+\}\}/g);
+          if (matches) matches.forEach((_, idx) => revealedSet.add(`${item.id}_${idx}`));
+        });
+        renderClozeList();
+      });
+
+      document.getElementById('hideAllBtn').addEventListener('click', () => {
+        revealedSet.clear();
+        renderClozeList();
+      });
+
+      // Flashcard Controls
+      document.getElementById('fcInner').addEventListener('click', (e) => {
+        if (e.target.closest('button[data-action]') || e.target.closest('[data-action="zoom"]')) return;
+        fcFlipped = !fcFlipped;
+        renderFlashcard();
+      });
+      document.getElementById('fcFlipBtn').addEventListener('click', () => {
+        fcFlipped = !fcFlipped;
+        renderFlashcard();
+      });
+      document.getElementById('fcPrevBtn').addEventListener('click', () => {
+        if (fcItems.length === 0) return;
+        fcIndex = (fcIndex - 1 + fcItems.length) % fcItems.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fcNextBtn').addEventListener('click', () => {
+        if (fcItems.length === 0) return;
+        fcIndex = (fcIndex + 1) % fcItems.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fcShuffleBtn').addEventListener('click', () => {
+        for (let i = fcItems.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [fcItems[i], fcItems[j]] = [fcItems[j], fcItems[i]];
+        }
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcard();
+        showToast('카드를 무작위로 섞었습니다.');
+      });
+
+      // Global Delegated Clicks (Cloze Toggle + Image Slot Actions)
+      document.addEventListener('click', async (e) => {
+        // Cloze blank button click
+        const clozeBtn = e.target.closest('button[data-cloze-key]');
+        if (clozeBtn) {
+          const key = clozeBtn.getAttribute('data-cloze-key');
+          if (revealedSet.has(key)) revealedSet.delete(key);
+          else revealedSet.add(key);
+          renderClozeList();
+          return;
+        }
+
+        // Table Image Slot Actions
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+
+        const action = actionEl.getAttribute('data-action');
+        const tableId = actionEl.getAttribute('data-table-id');
+
+        if (action === 'upload') {
+          pendingUploadTableId = tableId;
+          const fileInput = document.getElementById('globalImageInput');
+          fileInput.value = '';
+          fileInput.click();
+        } else if (action === 'delete') {
+          await deleteImageFromDB(tableId);
+          renderAll();
+          showToast('이미지가 삭제되었습니다.');
+        } else if (action === 'zoom') {
+          const title = actionEl.getAttribute('data-table-title') || '표 이미지';
+          const imgUrl = imageCache[tableId];
+          if (imgUrl) {
+            document.getElementById('lightboxTitle').textContent = title;
+            document.getElementById('lightboxImg').src = imgUrl;
+            document.getElementById('lightboxModal').classList.remove('hidden');
+          }
+        }
+      });
+
+      // File Input Change (Save Image to IndexedDB)
+      document.getElementById('globalImageInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file || !pendingUploadTableId) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          await saveImageToDB(pendingUploadTableId, ev.target.result);
+          pendingUploadTableId = null;
+          renderAll();
+          showToast('고화질 이미지가 브라우저에 저장되었습니다.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Lightbox Close
+      const closeLightbox = () => document.getElementById('lightboxModal').classList.add('hidden');
+      document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+      document.getElementById('lightboxModal').addEventListener('click', (e) => {
+        if (e.target.id === 'lightboxModal') closeLightbox();
       });
     }
 
-    function openAddModal() { document.getElementById("addModal").classList.add("open"); }
-    function closeAddModal() { document.getElementById("addModal").classList.remove("open"); }
-
-    function addNewCard() {
-      const cat = document.getElementById("newCat").value;
-      const ref = document.getElementById("newRef").value.trim();
-      const q = document.getElementById("newQ").value.trim();
-      const a = document.getElementById("newA").value.trim();
-      if (!q || !a) return alert("질문과 내용을 입력해 주세요.");
-      state.cards.unshift({ id: "u_" + Date.now(), cat, ref, q, a });
-      saveState();
-      renderTabs();
-      render();
-      closeAddModal();
-      document.getElementById("newRef").value = "";
-      document.getElementById("newQ").value = "";
-      document.getElementById("newA").value = "";
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "nfpc_master_backup.json";
-      a.click();
-    }
-
-    function importData(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed.cards)) throw new Error();
-          state = parsed;
-          saveState();
-          updateDDay();
-          renderTabs();
-          render();
-          alert("복원되었습니다!");
-        } catch {
-          alert("올바른 JSON 백업 파일이 아닙니다.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    updateDDay();
-    updateStats();
-    renderTabs();
-    render();
+    /* =====================================================================
+       8. 초기화
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('totalCountText').textContent = NFTC_DATA.length;
+      updateDDayUI();
+      bindEvents();
+      try {
+        await openDB();
+        await loadAllImagesFromDB();
+      } catch (err) {
+        console.error('IndexedDB 초기화 오류:', err);
+      }
+      renderAll();
+    });
   </script>
 </body>
 </html>
