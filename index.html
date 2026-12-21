@@ -116,12 +116,17 @@
             </svg>
           </div>
           <div>
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">소방시설관리사 화재안전기준</h1>
-            <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">NFTC 101 소화기구 및 자동소화장치 (제2조 기술기준 전 문항)</p>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">소방시설관리사 · 화재안전기준 마스터 (NFTC 101)</h1>
+            <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">소화기구 및 자동소화장치 (제2조 기술기준 전 조항 무누락 · 클라우드 동기화)</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
+          <!-- Cloud Sync Status Badge -->
+          <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="syncStatusText">클라우드 연결 중...</span>
+          </span>
           <!-- D-Day Settings Toggle Button -->
           <button id="toggleDdayBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
             <span>📅 시험일 설정</span>
@@ -308,7 +313,11 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     /* =====================================================================
        1. NFTC 101 데이터 (제0조 일반사항 제외, 제2조 기술기준 전 조항 무누락)
        ===================================================================== */
@@ -528,71 +537,172 @@
     ];
 
     /* =====================================================================
-       2. IndexedDB (고화질 표 이미지 영구 저장소)
+       2. Firebase 클라우드 동기화 (Firestore + Auth)
        ===================================================================== */
-    const DB_NAME = 'FireSafetyStudyDB';
-    const DB_VERSION = 1;
-    const STORE_NAME = 'tableImages';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     let db = null;
+    let auth = null;
+    let currentUser = null;
     let imageCache = {}; // { tableId: dataUrl }
+    let examDates = { d1: '', d2: '' };
 
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains(STORE_NAME)) {
-            database.createObjectStore(STORE_NAME);
+    function setSyncStatus(state, text) {
+      const badge = document.getElementById('syncStatusBadge');
+      const dot = document.getElementById('syncStatusDot');
+      const label = document.getElementById('syncStatusText');
+      if (!badge || !dot || !label) return;
+      label.textContent = text;
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border';
+      dot.className = 'w-2 h-2 rounded-full';
+      if (state === 'connected') {
+        badge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'dark:bg-emerald-950/60', 'dark:text-emerald-300', 'dark:border-emerald-800');
+        dot.classList.add('bg-emerald-500');
+      } else if (state === 'syncing') {
+        badge.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200', 'dark:bg-amber-950/60', 'dark:text-amber-300', 'dark:border-amber-800');
+        dot.classList.add('bg-amber-500', 'animate-pulse');
+      } else {
+        badge.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200', 'dark:bg-rose-950/60', 'dark:text-rose-300', 'dark:border-rose-800');
+        dot.classList.add('bg-rose-500');
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          setSyncStatus('error', '클라우드 설정 없음');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // Rule 3: Auth first before any Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) {
+          setSyncStatus('error', '인증 실패');
+          return;
+        }
+
+        setSyncStatus('connected', '클라우드 연결됨');
+        subscribeToCloudData();
+      } catch (err) {
+        console.error('Firebase 초기화 오류:', err);
+        setSyncStatus('error', '연결 오류');
+      }
+    }
+
+    function subscribeToCloudData() {
+      if (!currentUser || !db) return;
+
+      // 1) 표 이미지 실시간 구독 (Rule 1: public data path)
+      const imagesCol = collection(db, 'artifacts', appId, 'public', 'data', 'nftc101_images');
+      onSnapshot(
+        imagesCol,
+        (snapshot) => {
+          const nextCache = {};
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.dataUrl) {
+              nextCache[docSnap.id] = data.dataUrl;
+            }
+          });
+          imageCache = nextCache;
+          renderAll();
+          setSyncStatus('connected', '클라우드 동기화됨');
+        },
+        (error) => {
+          console.error('이미지 구독 오류:', error);
+          setSyncStatus('error', '이미지 동기화 오류');
+        }
+      );
+
+      // 2) 시험일 D-Day 설정 실시간 구독
+      const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'nftc101_settings', 'examDates');
+      onSnapshot(
+        settingsDoc,
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            examDates.d1 = data.d1 || '';
+            examDates.d2 = data.d2 || '';
+            updateDDayUI();
           }
-        };
-        req.onsuccess = (e) => {
-          db = e.target.result;
-          resolve(db);
-        };
-        req.onerror = (e) => reject(e.target.error);
-      });
+        },
+        (error) => {
+          console.error('설정 구독 오류:', error);
+        }
+      );
     }
 
-    function saveImageToDB(tableId, dataUrl) {
+    // Firestore 1MB 문서 제한을 안전하게 준수하기 위한 이미지 리사이즈/압축
+    function compressImageToDataUrl(file, maxWidth = 1400, quality = 0.78) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(dataUrl, tableId);
-        tx.oncomplete = () => {
-          imageCache[tableId] = dataUrl;
-          resolve();
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
         };
-        tx.onerror = (e) => reject(e.target.error);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
     }
 
-    function deleteImageFromDB(tableId) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(tableId);
-        tx.oncomplete = () => {
-          delete imageCache[tableId];
-          resolve();
-        };
-        tx.onerror = (e) => reject(e.target.error);
+    async function saveImageToCloud(tableId, dataUrl) {
+      if (!currentUser || !db) {
+        showToast('클라우드에 연결되지 않았습니다.');
+        return;
+      }
+      setSyncStatus('syncing', '업로드 중...');
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'nftc101_images', tableId);
+      await setDoc(docRef, {
+        tableId,
+        dataUrl,
+        updatedAt: Date.now()
       });
+      setSyncStatus('connected', '클라우드 동기화됨');
     }
 
-    function loadAllImagesFromDB() {
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.openCursor();
-        req.onsuccess = (e) => {
-          const cursor = e.target.result;
-          if (cursor) {
-            imageCache[cursor.key] = cursor.value;
-            cursor.continue();
-          } else {
-            resolve();
-          }
-        };
-        req.onerror = () => resolve();
-      });
+    async function deleteImageFromCloud(tableId) {
+      if (!currentUser || !db) {
+        showToast('클라우드에 연결되지 않았습니다.');
+        return;
+      }
+      setSyncStatus('syncing', '삭제 중...');
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'nftc101_images', tableId);
+      await deleteDoc(docRef);
+      setSyncStatus('connected', '클라우드 동기화됨');
+    }
+
+    async function saveExamDatesToCloud(d1, d2) {
+      examDates = { d1, d2 };
+      updateDDayUI();
+      if (!currentUser || !db) return;
+      setSyncStatus('syncing', '저장 중...');
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'nftc101_settings', 'examDates');
+      await setDoc(docRef, { d1, d2, updatedAt: Date.now() });
+      setSyncStatus('connected', '클라우드 동기화됨');
     }
 
     /* =====================================================================
@@ -711,10 +821,10 @@
       return `
         <div class="mt-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/30 p-5 text-center">
           <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">${safeTitle}</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">원본 표/그래프 고화질 이미지를 업로드하면 브라우저(IndexedDB)에 영구 저장됩니다.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">원본 표/그래프 이미지를 업로드하면 클라우드에 저장되어 PC·모바일 어디서든 동일하게 보입니다.</p>
           <button type="button" data-action="upload" data-table-id="${tableId}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition active:scale-95">
             <span>📤</span>
-            <span>고화질 이미지 넣기</span>
+            <span>클라우드 이미지 넣기</span>
           </button>
         </div>
       `;
@@ -736,8 +846,8 @@
     }
 
     function updateDDayUI() {
-      const d1 = localStorage.getItem('fire_exam_date_1') || '';
-      const d2 = localStorage.getItem('fire_exam_date_2') || '';
+      const d1 = examDates.d1 || '';
+      const d2 = examDates.d2 || '';
       document.getElementById('examDate1').value = d1;
       document.getElementById('examDate2').value = d2;
       document.getElementById('dday1Badge').textContent = formatDDay(d1);
@@ -861,15 +971,13 @@
       document.getElementById('toggleDdayBtn').addEventListener('click', () => {
         document.getElementById('ddayPanel').classList.toggle('hidden');
       });
-      document.getElementById('examDate1').addEventListener('change', (e) => {
-        localStorage.setItem('fire_exam_date_1', e.target.value);
-        updateDDayUI();
-        showToast('1차 시험일이 저장되었습니다.');
+      document.getElementById('examDate1').addEventListener('change', async (e) => {
+        await saveExamDatesToCloud(e.target.value, examDates.d2);
+        showToast('1차 시험일이 클라우드에 저장되었습니다.');
       });
-      document.getElementById('examDate2').addEventListener('change', (e) => {
-        localStorage.setItem('fire_exam_date_2', e.target.value);
-        updateDDayUI();
-        showToast('2차 시험일이 저장되었습니다.');
+      document.getElementById('examDate2').addEventListener('change', async (e) => {
+        await saveExamDatesToCloud(examDates.d1, e.target.value);
+        showToast('2차 시험일이 클라우드에 저장되었습니다.');
       });
 
       // Mode Tabs
@@ -996,9 +1104,8 @@
           fileInput.value = '';
           fileInput.click();
         } else if (action === 'delete') {
-          await deleteImageFromDB(tableId);
-          renderAll();
-          showToast('이미지가 삭제되었습니다.');
+          await deleteImageFromCloud(tableId);
+          showToast('클라우드에서 이미지가 삭제되었습니다.');
         } else if (action === 'zoom') {
           const title = actionEl.getAttribute('data-table-title') || '표 이미지';
           const imgUrl = imageCache[tableId];
@@ -1010,18 +1117,22 @@
         }
       });
 
-      // File Input Change (Save Image to IndexedDB)
-      document.getElementById('globalImageInput').addEventListener('change', (e) => {
+      // File Input Change (Compress & Save Image to Cloud)
+      document.getElementById('globalImageInput').addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file || !pendingUploadTableId) return;
-        const reader = new FileReader();
-        reader.onload = async (ev) => {
-          await saveImageToDB(pendingUploadTableId, ev.target.result);
-          pendingUploadTableId = null;
-          renderAll();
-          showToast('고화질 이미지가 브라우저에 저장되었습니다.');
-        };
-        reader.readAsDataURL(file);
+        const targetTableId = pendingUploadTableId;
+        pendingUploadTableId = null;
+        try {
+          showToast('이미지 최적화 및 업로드 중...');
+          const compressedDataUrl = await compressImageToDataUrl(file);
+          await saveImageToCloud(targetTableId, compressedDataUrl);
+          showToast('고화질 이미지가 클라우드에 동기화되었습니다.');
+        } catch (err) {
+          console.error('이미지 업로드 오류:', err);
+          setSyncStatus('error', '업로드 실패');
+          showToast('이미지 업로드 중 오류가 발생했습니다.');
+        }
       });
 
       // Lightbox Close
@@ -1039,13 +1150,8 @@
       document.getElementById('totalCountText').textContent = NFTC_DATA.length;
       updateDDayUI();
       bindEvents();
-      try {
-        await openDB();
-        await loadAllImagesFromDB();
-      } catch (err) {
-        console.error('IndexedDB 초기화 오류:', err);
-      }
       renderAll();
+      await initFirebase();
     });
   </script>
 </body>
