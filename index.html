@@ -664,20 +664,20 @@
       const ov = ui.overlay;
       if (!ov) { modalEl.innerHTML = ''; return; }
       if (ov.type === 'exam') {
-        modalEl.innerHTML = `<div class="modal-bg" data-close><form id="exam-form" class="modal-box" data-stop><h2 class="modal-title">시험일 설정</h2>
+        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="exam-form" class="modal-box"><h2 class="modal-title">시험일 설정</h2>
           <div><label class="f-lbl" for="e1">1차 시험일</label><input id="e1" class="f-inp" type="date" value="${esc(saved.examDates.first)}"></div>
           <div><label class="f-lbl" for="e2">2차 시험일</label><input id="e2" class="f-inp" type="date" value="${esc(saved.examDates.second)}"></div>
-          <div class="m-acts"><button type="button" class="btn-no" data-close>취소</button><button type="submit" class="btn-ok">저장</button></div></form></div>`;
+          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>취소</button><button type="submit" class="btn-ok">저장</button></div></form></div>`;
       } else if (ov.type === 'user') {
-        modalEl.innerHTML = `<div class="modal-bg" data-close><form id="user-form" class="modal-box" data-stop><h2 class="modal-title">개인 아이디</h2>
+        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="user-form" class="modal-box"><h2 class="modal-title">개인 아이디</h2>
           <div class="u-list">${Object.keys(saved.users).map((id) => `<button type="button" class="u-pill${id === saved.currentUserId ? ' active' : ''}" data-uid="${esc(id)}">${esc(id)}</button>`).join('')}</div>
           <div><label class="f-lbl" for="new-uid">새 아이디 입력</label><input id="new-uid" class="f-inp" type="text" placeholder="새 아이디 입력" autocomplete="off" enterkeyhint="done"></div>
-          <div class="m-acts"><button type="button" class="btn-no" data-close>닫기</button><button type="submit" class="btn-ok" data-add-uid>생성 / 전환</button></div></form></div>`;
+          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>닫기</button><button type="submit" class="btn-ok">생성 / 전환</button></div></form></div>`;
       } else if (ov.type === 'reset') {
-        modalEl.innerHTML = `<div class="modal-bg" data-close><div class="modal-box" data-stop><h2 class="modal-title">${esc(saved.currentUserId)} 암기 기록 초기화</h2>
-          <div class="m-acts"><button type="button" class="btn-no" data-close>취소</button><button type="button" class="btn-del" data-do-reset>초기화</button></div></div></div>`;
+        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><div class="modal-box"><h2 class="modal-title">${esc(saved.currentUserId)} 암기 기록 초기화</h2>
+          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>취소</button><button type="button" class="btn-del" data-do-reset>초기화</button></div></div></div>`;
       } else if (ov.type === 'img') {
-        modalEl.innerHTML = `<div class="lightbox" data-close><img src="${esc(ov.src)}" alt="${esc(ov.cap)}" data-zoom>${ov.cap ? `<div class="lightbox-cap">${esc(ov.cap)}</div>` : ''}</div>`;
+        modalEl.innerHTML = `<div class="lightbox" data-backdrop><img src="${esc(ov.src)}" alt="${esc(ov.cap)}" data-zoom>${ov.cap ? `<div class="lightbox-cap">${esc(ov.cap)}</div>` : ''}</div>`;
       }
     }
 
@@ -773,8 +773,7 @@
       if (c('[data-zoom]')) { e.stopPropagation(); const im = c('[data-zoom]'); const z = im.dataset.z === '1'; im.dataset.z = z ? '0' : '1'; im.style.transform = z ? 'scale(1)' : 'scale(1.85)'; return; }
       if (c('[data-uid]')) { switchUser(c('[data-uid]').dataset.uid); closeOv(); render(); return; }
       if (c('[data-do-reset]')) { resetUser(); closeOv(); render(); return; }
-      if (c('[data-stop]') && !c('[data-close]')) return;
-      if (c('[data-close]')) closeOv();
+      if (t.hasAttribute('data-backdrop') || c('[data-close-btn]')) { closeOv(); }
     });
 
     history.replaceState({ view: 'home', params: {}, overlay: null }, '', '#home');
