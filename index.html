@@ -289,7 +289,7 @@
     .card-title { font-size: 14px; font-weight: 800; color: #fff; line-height: 1.45; }
     .card-body { font-size: 15px; line-height: 1.9; color: #e2e8f0; white-space: pre-wrap; word-break: keep-all; }
 
-    /* Cloze 빈칸 스타일 (원문수정전.html 스타일) */
+    /* Cloze 빈칸 스타일 */
     .blank {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 48px; max-width: 100%; padding: 1px 9px; margin: 1px 2px; border-radius: 7px;
@@ -314,6 +314,26 @@
       background: rgba(244,63,94,.18); border: 1px solid rgba(244,63,94,.35);
       color: #fda4af; font-weight: 700;
     }
+    .eb-tip { width: 100%; font-size: 11.5px; color: #fda4af; font-weight: 600; padding-top: 2px; }
+    .eb-word {
+      display: inline; padding: 1px 4px; margin: 0 1px; border-radius: 6px;
+      background: rgba(51,65,85,.42); border: 1px dashed rgba(100,116,139,.55);
+      color: #e2e8f0; font-size: inherit; line-height: inherit;
+    }
+    .eb-word:active { background: rgba(244,63,94,.25); border-color: #f43f5e; color: #fff; }
+    .eb-blk {
+      display: inline-flex; align-items: center; gap: 3px;
+      max-width: 100%; padding: 1px 7px; margin: 1px 2px; border-radius: 7px;
+      background: rgba(244,63,94,.22); border: 1px solid rgba(244,63,94,.6);
+      color: #fda4af; font-weight: 700; font-size: .92em; line-height: 1.45;
+      white-space: normal; text-align: center; vertical-align: middle;
+    }
+    .eb-x { font-size: 11px; opacity: .85; margin-left: 1px; }
+    .eb-reset-btn {
+      align-self: flex-end; padding: 4px 10px; border-radius: 8px;
+      background: #1e293b; border: 1px solid #334155; font-size: 11px; font-weight: 700; color: #94a3b8;
+    }
+    .eb-reset-btn:active { background: #334155; color: #fff; }
 
     .card-imgs { display: flex; flex-direction: column; gap: 8px; }
     .img-btn {
@@ -487,38 +507,35 @@
       } catch {}
       return {
         currentUserId: CONFIG.defaultUserId,
-        users: { [CONFIG.defaultUserId]: { memorized: {}, master: {} } },
+        users: { [CONFIG.defaultUserId]: { memorized: {}, master: {}, customBlanks: {} } },
         examDates: { first: CONFIG.firstExam, second: CONFIG.secondExam }
       };
     };
     let saved = loadState();
     const persist = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch {} };
     const userObj = () => {
-      if (!saved.users[saved.currentUserId]) saved.users[saved.currentUserId] = { memorized: {}, master: {} };
+      if (!saved.users[saved.currentUserId]) saved.users[saved.currentUserId] = { memorized: {}, master: {}, customBlanks: {} };
+      if (!saved.users[saved.currentUserId].customBlanks) saved.users[saved.currentUserId].customBlanks = {};
       return saved.users[saved.currentUserId];
     };
     const isMem = (uid) => Boolean(userObj().memorized[uid]);
     const isMas = (uid) => Boolean(userObj().master[uid]);
     const toggleMem = (uid) => { const u = userObj(); u.memorized[uid] ? delete u.memorized[uid] : (u.memorized[uid] = true); persist(); };
     const toggleMas = (uid) => { const u = userObj(); u.master[uid] ? delete u.master[uid] : (u.master[uid] = true); persist(); };
+    const hasCustomBlank = (uid) => Object.prototype.hasOwnProperty.call(userObj().customBlanks, uid);
+    const setCustomBlank = (uid, txt) => { userObj().customBlanks[uid] = txt; persist(); };
+    const clearCustomBlank = (uid) => { delete userObj().customBlanks[uid]; persist(); };
     const switchUser = (id) => {
       const v = String(id || '').trim();
       if (!v) return;
-      if (!saved.users[v]) saved.users[v] = { memorized: {}, master: {} };
+      if (!saved.users[v]) saved.users[v] = { memorized: {}, master: {}, customBlanks: {} };
       saved.currentUserId = v;
       persist();
     };
-    const resetUser = () => { saved.users[saved.currentUserId] = { memorized: {}, master: {} }; persist(); };
-    const getBlankLevel = () => saved.blankLevel || 'normal';
-    const cycleBlankLevel = () => {
-      const order = ['normal', 'high', 'raw'];
-      const cur = getBlankLevel();
-      saved.blankLevel = order[(order.indexOf(cur) + 1) % order.length];
+    const resetUser = () => {
+      const prevCustom = userObj().customBlanks || {};
+      saved.users[saved.currentUserId] = { memorized: {}, master: {}, customBlanks: prevCustom };
       persist();
-    };
-    const blankLevelLabel = () => {
-      const lv = getBlankLevel();
-      return lv === 'high' ? '빈칸: 많음' : lv === 'raw' ? '빈칸: 원본' : '빈칸: 기본';
     };
     const formatDday = (s) => {
       if (!s) return '미설정';
@@ -535,16 +552,16 @@
       const s = String(txt ?? ''), re = /\{\{([\s\S]+?)\}\}/g, out = [];
       let last = 0, idx = 0, m;
       while ((m = re.exec(s)) !== null) {
-        if (m.index > last) out.push({ t: 'txt', v: s.slice(last, m.index) });
-        out.push({ t: 'blk', a: m[1], i: idx++ });
+        if (m.index > last) out.push({ t: 'txt', v: s.slice(last, m.index), s: last, e: m.index });
+        out.push({ t: 'blk', a: m[1], i: idx++, s: m.index, e: re.lastIndex });
         last = re.lastIndex;
       }
-      if (last < s.length) out.push({ t: 'txt', v: s.slice(last) });
+      if (last < s.length) out.push({ t: 'txt', v: s.slice(last), s: last, e: s.length });
       return out;
     };
     const stripBlanks = (txt) => String(txt ?? '').replace(/\{\{([\s\S]+?)\}\}/g, '$1');
 
-    // ==================== 자동 빈칸 생성 엔진 (화재안전기준 빈칸 넣기 전용) ====================
+    // ==================== 자동 빈칸 생성 엔진 (화재안전기준 빈칸 넣기 전용 · 많음 고정) ====================
     const FIRE_TERMS_CORE = [
       '주거용 주방자동소화장치','상업용 주방자동소화장치','캐비닛형자동소화장치','고체에어로졸자동소화장치',
       '자동확산소화기','소형소화기','대형소화기','호스릴옥내소화전설비','옥내소화전설비','옥외소화전설비',
@@ -604,8 +621,7 @@
       const sorted = [...new Set(list)].sort((a, b) => b.length - a.length);
       return new RegExp(`(^|[^가-힣\\uE000\\uE001])(${sorted.map(escRe).join('|')})`, 'g');
     };
-    const RE_TERMS_NORMAL = buildTermRe(FIRE_TERMS_CORE);
-    const RE_TERMS_HIGH = buildTermRe([...FIRE_TERMS_CORE, ...FIRE_TERMS_EXTRA]);
+    const RE_TERMS = buildTermRe([...FIRE_TERMS_CORE, ...FIRE_TERMS_EXTRA]);
 
     const RE_FRACTION = /(^|[^\d.\uE000\uE001])(\d+\s*분의\s*\d+(?:\s*(?:이상|이하|이내|미만|초과))?|\d+\s*\/\s*\d+(?:\s*(?:이상|이하|이내|미만|초과))?)/g;
     const RE_NUM_UNIT = /(^|[^\d.가-힣A-Za-z\uE000\uE001])((?:영하\s*)?\d+(?:,\d{3})*(?:\.\d+)?(?:\s*[~～]\s*\d+(?:,\d{3})*(?:\.\d+)?)?\s*(?:L\/min|ℓ\/min|L\/분|kg\/㎡|kg\/㎥|kg\/m²|kg\/m³|MPa|kPa|Pa|㎫|㎡|m²|m2|㎥|m³|m3|㎜|mm|㎝|cm|㎞|km|m(?![a-zA-Z])|L(?![a-zA-Z])|ℓ|kg|g(?![a-zA-Z])|℃|°C|%|㎾|kW|W(?![a-zA-Z])|kV|V(?![a-zA-Z])|mA|A(?![a-zA-Z])|㎐|Hz|㏈|dB|㏓|lx|lux|시간|분간|분|초|개월|일(?![반부정])|년|층|개소|개|대|단위|배|회로|회|명|인(?![증정])|가닥|급|종|류|도(?![로시]))(?:\s*(?:이상|이하|이내|미만|초과))?)/g;
@@ -625,10 +641,9 @@
     ]);
     const TECH_SUFFIX_RE = /(?:장치|설비|배관|밸브|펌프|헤드|감지기|수조|계|등|관|함|판|구|실|벽|문|선|방식|조치|재료|구조|압력|유량|거리|온도|시간|면적|체적|용량|수량|성능|범위|위치|높이|재질|전원|회로|표지|인증|승인|매뉴얼|구획|통로|계단|방출|차단|제어|기동|연동|시험|충전|보호|감소|면제|겸용|전용)$/;
 
-    function enhanceBlanks(rawText, level = 'normal') {
+    function enhanceBlanks(rawText) {
       const src = String(rawText ?? '');
-      if (!src || level === 'raw') return src;
-      const isHigh = level === 'high';
+      if (!src) return src;
       const tokens = [];
       const isBlankTok = [];
       const stash = (val, isBlank = false) => {
@@ -653,7 +668,6 @@
       s = s.replace(/(^|\n)([ \t]*(?:\d+(?:\.\d+)*\.?|\(\d+\)|\d+\)|[가-힣]\.|[①-⑮])[ \t]+)/g, (_, a, b) => a + stash(b, false));
 
       const usedTerms = new Set();
-      const termRe = isHigh ? RE_TERMS_HIGH : RE_TERMS_NORMAL;
 
       const lines = s.split('\n').map((line) => {
         if (!line.trim()) return line;
@@ -662,9 +676,7 @@
         cur.replace(/\uE000(\d+)\uE001/g, (_, n) => { if (isBlankTok[Number(n)]) blkCnt++; return ''; });
 
         const visibleLen = cur.replace(/\uE000\d+\uE001/g, '   ').trim().length;
-        const budget = isHigh
-          ? Math.max(3, Math.min(14, Math.floor(visibleLen / 10)))
-          : Math.max(2, Math.min(8, Math.floor(visibleLen / 18)));
+        const budget = Math.max(3, Math.min(14, Math.floor(visibleLen / 10)));
 
         // Pass 1: 따옴표 표지, 분수, 숫자+단위(+이상/이하/이내/미만/초과)
         cur = cur.replace(RE_QUOTED, (_, q1, inner, q2) => {
@@ -682,13 +694,12 @@
 
         // Pass 2: 소방시설관리사 핵심 용어 사전
         if (blkCnt < budget) {
-          termRe.lastIndex = 0;
-          cur = cur.replace(termRe, (full, pre, term, offset, str) => {
+          RE_TERMS.lastIndex = 0;
+          cur = cur.replace(RE_TERMS, (full, pre, term, offset, str) => {
             if (blkCnt >= budget) return full;
             if (usedTerms.has(term)) return full;
             const after = str.slice(offset + full.length);
             const beforeClean = str.slice(0, offset + pre.length).replace(/\uE000\d+\uE001/g, '').trim();
-            // 문장 맨 앞 주어(은/는/의)는 문제 힌트로 남겨둠
             if (beforeClean.length < 4 && /^(?:은|는|의)(?:\s|$)/.test(after)) return full;
             usedTerms.add(term);
             blkCnt++;
@@ -696,10 +707,9 @@
           });
         }
 
-        // Pass 3: 여전히 빈칸이 부족한 문장 보강 (핵심 명사구 자동 추출)
-        const needFallback = (visibleLen >= 14 && blkCnt === 0) || (isHigh && visibleLen >= 22 && blkCnt < Math.min(budget, 3));
-        if (needFallback) {
-          const targetCnt = isHigh ? Math.min(budget, 3) : 1;
+        // Pass 3: 빈칸이 부족한 문장 보강 (핵심 명사구 자동 추출)
+        if ((visibleLen >= 14 && blkCnt === 0) || (visibleLen >= 22 && blkCnt < Math.min(budget, 3))) {
+          const targetCnt = Math.min(budget, 3);
           const cands = [];
           const candRe = /(^|[^가-힣\uE000\uE001])([가-힣]{3,9})(을|를|으로|로|에|에서|이|가)(?=\s|$|[.,)])/g;
           let cm;
@@ -736,12 +746,11 @@
       return lines.join('\n').replace(/\uE000(\d+)\uE001/g, (_, n) => tokens[Number(n)]);
     }
 
-    const getStudyText = (it, forceLevel) => {
-      const lv = forceLevel || getBlankLevel();
-      if (lv === 'raw' || !it.text) return it.text || '';
-      if (!it._blanks) it._blanks = {};
-      if (it._blanks[lv] === undefined) it._blanks[lv] = enhanceBlanks(it.text, lv);
-      return it._blanks[lv];
+    const getStudyText = (it) => {
+      if (!it.text) return '';
+      if (hasCustomBlank(it.uid)) return userObj().customBlanks[it.uid];
+      if (it._autoBlanks === undefined) it._autoBlanks = enhanceBlanks(it.text);
+      return it._autoBlanks;
     };
     const getTerms = (q) => String(q ?? '').trim().split(/\s+/).filter(Boolean);
     const hlHtml = (txt, terms) => {
@@ -892,14 +901,14 @@
     const ui = {
       route: { view: 'home', params: {} }, overlay: null, scrollMap: new Map(),
       topicTab: 'blank', masterTab: 'blank', memTab: 'memorized',
-      filterTopic: 'all', onlyUnmem: false, inputMode: false, allOpen: false, opened: new Set(),
+      filterTopic: 'all', onlyUnmem: false, inputMode: false, editBlanks: false, allOpen: false, opened: new Set(),
       flashIdx: 0, flashFlip: false, flashOrder: null,
       rawQ: '', genQ: '', hitIdx: 0
     };
     const rKey = (r) => `${r.view}:${JSON.stringify(r.params || {})}`;
     function nav(view, params = {}) {
       ui.scrollMap.set(rKey(ui.route), scrollY);
-      ui.onlyUnmem = false; ui.inputMode = false; ui.allOpen = false; ui.opened.clear();
+      ui.onlyUnmem = false; ui.inputMode = false; ui.editBlanks = false; ui.allOpen = false; ui.opened.clear();
       ui.flashIdx = 0; ui.flashFlip = false; ui.flashOrder = null; ui.hitIdx = 0;
       if (view === 'topic') ui.topicTab = 'blank';
       if (view === 'master') ui.masterTab = 'blank';
@@ -929,9 +938,43 @@
       else { render(); requestAnimationFrame(() => scrollTo(0, ui.scrollMap.get(rKey(ui.route)) || 0)); }
     });
 
+    function splitWordParticle(word) {
+      const m = word.match(/^([가-힣0-9A-Za-z%℃㎫㎡㎥㎜㎝㎞ℓ]+?[가-힣])(으로부터|로부터|에서는|으로는|에게는|까지는|부터는|에서|으로|에게|까지|부터|에도|에는|에만|은|는|을|를|의|에|와|과|이|가|로)$/);
+      if (!m || m[1].length < 2) return [word, ''];
+      const stem = m[1], part = m[2], lastCh = stem[stem.length - 1];
+      if (part === '로' && /[회통도선관경유배급]/.test(lastCh)) return [word, ''];
+      if (part === '이' && /[높길넓깊많적같다없있되]/.test(lastCh)) return [word, ''];
+      if (part === '가' && /[추인허평단시불]/.test(lastCh)) return [word, ''];
+      if (part === '의' && /[주정동협심건]/.test(lastCh)) return [word, ''];
+      return [stem, part];
+    }
+
+    const renderEditableBody = (it) => {
+      const study = getStudyText(it);
+      return parseBlanks(study).map((seg) => {
+        if (seg.t === 'blk') {
+          return `<button type="button" class="eb-blk" data-eb-rm="${esc(it.uid)}" data-es="${seg.s}" data-ee="${seg.e}">${esc(seg.a)}<span class="eb-x">×</span></button>`;
+        }
+        const txt = seg.v;
+        const wordRe = /[^\s()（）\[\]「」"“”'‘’,.;:·\/<>]+/g;
+        let last = 0, out = '', wm;
+        while ((wm = wordRe.exec(txt)) !== null) {
+          if (wm.index > last) out += esc(txt.slice(last, wm.index));
+          const [stem, part] = splitWordParticle(wm[0]);
+          const absS = seg.s + wm.index;
+          const absE = absS + stem.length;
+          out += `<button type="button" class="eb-word" data-eb-add="${esc(it.uid)}" data-es="${absS}" data-ee="${absE}">${esc(stem)}</button>${part ? esc(part) : ''}`;
+          last = wordRe.lastIndex;
+        }
+        if (last < txt.length) out += esc(txt.slice(last));
+        return out;
+      }).join('');
+    };
+
     const renderBody = (it, reveal, terms = [], rawOnly = false) => {
       if (!it.text) return '';
       if (terms.length) return hlHtml(stripBlanks(it.text), terms);
+      if (!reveal && !rawOnly && ui.editBlanks) return renderEditableBody(it);
       const txt = rawOnly ? it.text : getStudyText(it);
       return parseBlanks(txt).map((seg) => {
         if (seg.t === 'txt') return esc(seg.v);
@@ -947,18 +990,19 @@
     const renderBlankBar = (includeUnmem = true) => `<div class="action-bar"><div class="toolbar">
       <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 정답 보기'}</button>
       <button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button>
-      <button type="button" class="tool-btn${getBlankLevel() !== 'raw' ? ' active' : ''}" data-blevel>${blankLevelLabel()}</button>
+      <button type="button" class="tool-btn${ui.editBlanks ? ' active' : ''}" data-eb-toggle>${ui.editBlanks ? '✓ 편집 완료' : '✂️ 내 빈칸 편집'}</button>
       ${includeUnmem ? `<button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button>` : ''}
-    </div></div>`;
+    </div>${ui.editBlanks ? '<div class="eb-tip">단어를 누르면 빈칸 추가 · 분홍 빈칸을 누르면 해제</div>' : ''}</div>`;
     const renderImgs = (it) => !it.images.length ? '' : `<div class="card-imgs">${it.images.map((src) =>
       `<button type="button" class="img-btn" data-img="${esc(src)}" data-cap="${esc(it.title)}"><img src="${esc(src)}" alt="${esc(it.title)}" loading="lazy"></button>`
     ).join('')}</div>`;
     const renderCard = (it, opt = {}) => {
       const m = isMem(it.uid), s = isMas(it.uid);
       const body = renderBody(it, opt.reveal, opt.terms, Boolean(opt.reveal));
-      return `<article class="card${m ? ' mem' : ''}">
+      const showEbReset = !opt.reveal && !opt.terms?.length && ui.editBlanks && hasCustomBlank(it.uid);
+      return `<article class="card${m ? ' mem' : ''}" data-card-uid="${esc(it.uid)}">
         <div>${opt.tag ? `<span class="card-tag">${esc(it.topicTitle)}</span>` : ''}<div class="card-title">${opt.terms?.length ? hlHtml(it.title, opt.terms) : esc(it.title)}</div></div>
-        ${body ? `<div class="card-body">${body}</div>` : ''}${renderImgs(it)}
+        ${body ? `<div class="card-body">${body}</div>` : ''}${showEbReset ? `<button type="button" class="eb-reset-btn" data-eb-reset="${esc(it.uid)}">↩ 기본 빈칸으로</button>` : ''}${renderImgs(it)}
         <div class="card-acts">
           <button type="button" class="act-btn${m ? ' mem-on' : ''}" data-mem="${esc(it.uid)}">${m ? '✓ 암기 완료' : '암기 완료'}</button>
           <button type="button" class="act-btn${s ? ' mas-on' : ''}" data-mas="${esc(it.uid)}">${s ? '★ 마스터 카드' : '☆ 마스터 카드'}</button>
@@ -1444,13 +1488,44 @@
       if (c('[data-nav]')) return nav(c('[data-nav]').dataset.nav);
       if (c('[data-topic]')) return nav('topic', { topicId: c('[data-topic]').dataset.topic });
       if (c('[data-ov]')) return openOv({ type: c('[data-ov]').dataset.ov });
-      if (c('[data-ttab]')) { ui.topicTab = c('[data-ttab]').dataset.ttab; ui.flashIdx = 0; ui.flashFlip = false; return render(); }
-      if (c('[data-mtab]')) { ui.masterTab = c('[data-mtab]').dataset.mtab; ui.flashIdx = 0; ui.flashFlip = false; return render(); }
+      if (c('[data-ttab]')) { ui.topicTab = c('[data-ttab]').dataset.ttab; ui.editBlanks = false; ui.flashIdx = 0; ui.flashFlip = false; return render(); }
+      if (c('[data-mtab]')) { ui.masterTab = c('[data-mtab]').dataset.mtab; ui.editBlanks = false; ui.flashIdx = 0; ui.flashFlip = false; return render(); }
       if (c('[data-memtab]')) { ui.memTab = c('[data-memtab]').dataset.memtab; return render(); }
       if (c('[data-ft]')) { ui.filterTopic = c('[data-ft]').dataset.ft; ui.flashIdx = 0; ui.flashFlip = false; ui.flashOrder = null; return render(); }
-      if (c('[data-allopen]')) { ui.allOpen = !ui.allOpen; if (!ui.allOpen) ui.opened.clear(); return render(); }
-      if (c('[data-inpmode]')) { ui.inputMode = !ui.inputMode; return render(); }
-      if (c('[data-blevel]')) { cycleBlankLevel(); ui.opened.clear(); return render(); }
+      if (c('[data-allopen]')) { ui.editBlanks = false; ui.allOpen = !ui.allOpen; if (!ui.allOpen) ui.opened.clear(); return render(); }
+      if (c('[data-inpmode]')) { ui.editBlanks = false; ui.inputMode = !ui.inputMode; return render(); }
+      if (c('[data-eb-toggle]')) { ui.editBlanks = !ui.editBlanks; if (ui.editBlanks) { ui.inputMode = false; ui.allOpen = false; } ui.opened.clear(); return render(); }
+      if (c('[data-eb-add]') || c('[data-eb-rm]') || c('[data-eb-reset]')) {
+        const el = c('[data-eb-add]') || c('[data-eb-rm]') || c('[data-eb-reset]');
+        const uid = el.dataset.ebAdd || el.dataset.ebRm || el.dataset.ebReset;
+        const it = data.allItems.find((x) => x.uid === uid);
+        if (!it) return;
+        if (el.hasAttribute('data-eb-reset')) {
+          clearCustomBlank(uid);
+        } else {
+          const cur = getStudyText(it);
+          const es = Number(el.dataset.es), ee = Number(el.dataset.ee);
+          if (el.hasAttribute('data-eb-add')) {
+            setCustomBlank(uid, cur.slice(0, es) + `{{${cur.slice(es, ee)}}}` + cur.slice(ee));
+          } else {
+            setCustomBlank(uid, cur.slice(0, es) + cur.slice(es + 2, ee - 2) + cur.slice(ee));
+          }
+        }
+        const cardEl = el.closest('[data-card-uid]');
+        if (cardEl) {
+          const bodyEl = cardEl.querySelector('.card-body');
+          if (bodyEl) bodyEl.innerHTML = renderEditableBody(it);
+          let rstEl = cardEl.querySelector('.eb-reset-btn');
+          if (hasCustomBlank(uid)) {
+            if (!rstEl && bodyEl) bodyEl.insertAdjacentHTML('afterend', `<button type="button" class="eb-reset-btn" data-eb-reset="${esc(uid)}">↩ 기본 빈칸으로</button>`);
+          } else if (rstEl) {
+            rstEl.remove();
+          }
+        } else {
+          render();
+        }
+        return;
+      }
       if (c('[data-unmem]')) { ui.onlyUnmem = !ui.onlyUnmem; ui.flashIdx = 0; ui.flashFlip = false; return render(); }
       if (c('[data-bk]')) { const el = c('[data-bk]'), k = el.dataset.bk; el.classList.toggle('open') ? ui.opened.add(k) : ui.opened.delete(k); return; }
       if (c('[data-img]')) { e.stopPropagation(); const b = c('[data-img]'); return openOv({ type: 'img', src: b.dataset.img, cap: b.dataset.cap }); }
