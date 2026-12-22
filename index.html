@@ -360,10 +360,11 @@
       background: rgba(244,63,94,.15); color: #fda4af; border: 1px solid rgba(244,63,94,.3);
     }
     .fc-front-q {
-      width: 100%; font-size: 18px; font-weight: 800; color: #fff; line-height: 1.55;
+      width: 100%; font-size: 19px; font-weight: 800; color: #fff; line-height: 1.5;
       word-break: keep-all; overflow-wrap: anywhere;
     }
-    .fc-hint { margin-top: 10px; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .fc-front-meta { font-size: 12px; font-weight: 600; color: var(--sub); }
+    .fc-hint { margin-top: 12px; font-size: 11px; font-weight: 600; color: var(--muted); }
     .fc-back-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding-bottom: 10px; border-bottom: 1px solid var(--border);
@@ -746,53 +747,104 @@
       return arr;
     };
 
-    function extractFirstSentence(str) {
-      let depth = 0;
-      for (let i = 0; i < str.length; i++) {
-        const ch = str[i];
-        if (ch === '(' || ch === '（') depth++;
-        else if ((ch === ')' || ch === '）') && depth > 0) depth--;
-        else if (depth === 0 && ch === '.') {
-          const next = str[i + 1];
-          if (!next || /\s/.test(next)) return str.slice(0, i + 1).trim();
-        }
+    function stripParens(str) {
+      let s = str, prev = '';
+      while (s !== prev) {
+        prev = s;
+        s = s.replace(/\([^()]*\)|（[^（）]*）/g, ' ');
       }
-      return str.trim();
+      return s.replace(/[()（）]/g, ' ');
     }
 
     function makeFlashQuestion(it) {
       const rawTitle = String(it.title || '').trim();
       const rawText = String(it.text || '').trim();
+      const blankCount = (rawText.match(/\{\{[\s\S]+?\}\}/g) || []).length;
       const isTruncated = rawTitle.endsWith('…') || rawTitle.endsWith('...');
-      if (!isTruncated) return { tag: '', q: rawTitle };
 
-      let tag = '';
-      const secMatch = rawTitle.match(/^(\[[^\]]+\])\s*/);
-      if (secMatch) tag = secMatch[1];
+      if (!isTruncated) {
+        return { tag: '', q: rawTitle, blankCount };
+      }
+
+      let secName = '', tag = '';
+      const secMatch = rawTitle.match(/^\[([^\]]+)\]\s*/);
+      if (secMatch) {
+        tag = `[${secMatch[1]}]`;
+        secName = secMatch[1].replace(/^\d+(?:\.\d+)*\.?\s*/, '').trim();
+      }
 
       const firstLine = (rawText.split(/\r?\n/).find((l) => l.trim()) || '').trim();
       const numMatch = firstLine.match(/^(\d+(?:\.\d+)*\.?)\s+/);
-      let body = firstLine;
+      let line = firstLine;
       if (numMatch) {
         tag = tag ? `${tag} ${numMatch[1]}` : numMatch[1];
-        body = firstLine.slice(numMatch[0].length).trim();
+        line = firstLine.slice(numMatch[0].length).trim();
       }
-      if (!body) return { tag, q: rawTitle.replace(/[…]+$|\.\.\.$/, '').trim() };
 
-      const firstBlankPos = body.indexOf('{{');
-      if (firstBlankPos !== -1) {
-        const beforeBlank = body.slice(0, firstBlankPos).trim();
-        const openParens = (beforeBlank.match(/[(\（]/g) || []).length;
-        const closeParens = (beforeBlank.match(/[)\）]/g) || []).length;
-        if (beforeBlank.length >= 10 && openParens === closeParens) {
-          const firstSent = extractFirstSentence(beforeBlank);
-          const qText = firstSent.length >= 10 ? firstSent : beforeBlank;
-          return { tag, q: qText.replace(/[:,\s]+$/, '') + ' ?' };
+      const fullNoTag = line.replace(/<[^>]*>/g, ' ');
+      let skeleton = stripParens(fullNoTag)
+        .replace(/\{\{[\s\S]+?\}\}(?:에\s*따라|에\s*따른|의\s*기준에|의|을|를|이|가|은|는|에서|에|로|으로|와|과)?/g, ' ')
+        .replace(/\b\d+(?:\.\d+)+\.?에\s*따른\s*/g, ' ')
+        .replace(/표\s*\d+(?:\.\d+)*\s*(?:에\s*따라|에\s*따른|의\s*기준에|의)?/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      let subject = '';
+      const stopPatterns = [
+        /^(.{2,34}?)(?:에\s*있어서는|에\s*대하여는|에\s*관하여는|의\s*경우에는|의\s*경우|에\s*따른\s*경우)/,
+        /^(.{2,34}?)(?:은|는)\s+/,
+        /^(.{2,34}?)(?:이|가)\s+(?:다음|각|바닥|천장|수평|보행|분당|이상|이하|이내|되도록|설치|비치|배치|작동|유지|확보)/,
+        /^(.{2,30}?)(?:을|를)\s+(?:설치|비치|배치|추가|구획|유지|확보|부착|표시|마련)/
+      ];
+      for (const re of stopPatterns) {
+        const m = skeleton.match(re);
+        if (m && m[1]) {
+          subject = m[1].trim();
+          break;
         }
-        const masked = body.replace(/\{\{[\s\S]+?\}\}/g, '____');
-        return { tag, q: extractFirstSentence(masked) };
       }
-      return { tag, q: extractFirstSentence(body) };
+
+      if (!subject) {
+        subject = skeleton
+          .replace(/(?:다음\s*각\s*호(?:의)?\s*(?:기준에\s*따라|에\s*따라|어느\s*하나)?.*)$/, '')
+          .replace(/(?:기준에\s*따라|기준에\s*따를\s*것|하여야\s*한다\.?|할\s*것\.?|한다\.?|말한다\.?|따른다\.?)$/, '')
+          .trim();
+      }
+
+      subject = subject
+        .replace(/^(?:당해\s*)?특정소방대상물의\s+(?:각\s*부분으로부터\s*)?/, '')
+        .replace(/^(?:이\s*기준에서|다만,?\s*|이\s*경우\s*|또한,?\s*)/, '')
+        .replace(/(?:은|는|이|가|을|를|에|에서|의|로|으로|와|과|및|,|:|\.)+$/, '')
+        .trim();
+
+      if (subject.length > 34) {
+        const words = subject.split(/\s+/);
+        let acc = '';
+        for (const w of words) {
+          if ((acc + ' ' + w).trim().length > 32) break;
+          acc = (acc + ' ' + w).trim();
+        }
+        subject = acc.replace(/(?:은|는|이|가|을|를|에|의|및|,)$/, '').trim();
+      }
+
+      if (subject.length < 2) {
+        subject = secName || '해당 조항';
+      }
+
+      const plainLine = stripBlanks(fullNoTag);
+      let suffix = '기준은?';
+      if (/추가(?:하여)?\s*(?:설치|비치)/.test(plainLine) && !subject.includes('추가')) suffix = '추가 설치 기준은?';
+      else if (/보행거리/.test(plainLine) && !subject.includes('보행거리')) suffix = '보행거리 기준은?';
+      else if (/수평거리/.test(plainLine) && !subject.includes('수평거리')) suffix = '수평거리 기준은?';
+      else if (/비치|배치/.test(plainLine) && !/배치|비치/.test(subject)) suffix = '배치 기준은?';
+      else if (/저수량|유효수량/.test(plainLine) && !/수량/.test(subject)) suffix = '수원·저수량 기준은?';
+      else if (/방수압|방수량|토출/.test(plainLine) && !/압력|방수|토출/.test(subject)) suffix = '압력·유량 기준은?';
+      else if (/작동/.test(plainLine) && !subject.includes('작동')) suffix = '작동 기준은?';
+      else if (/설치/.test(plainLine) && !subject.includes('설치')) suffix = '설치 기준은?';
+
+      if (subject.endsWith('기준')) suffix = '은?';
+      const q = suffix === '은?' ? `${subject}은?` : `${subject} ${suffix}`;
+      return { tag, q, blankCount };
     }
 
     const renderFlash = (raw, showTag) => {
@@ -803,6 +855,7 @@
       const fq = makeFlashQuestion(it);
       const pct = Math.round(((ui.flashIdx + 1) / list.length) * 100);
       const badgeText = fq.tag || (showTag ? it.topicTitle : '문제');
+      const hintText = fq.blankCount > 0 ? `핵심 암기 포인트 ${fq.blankCount}개` : '조항 핵심 내용을 떠올려 보세요';
       return `<div class="flash-wrap">
         <div class="flash-bar">
           <span class="flash-cnt">${ui.flashIdx + 1} / ${list.length}</span>
@@ -814,9 +867,10 @@
           <div class="fc-inner${ui.flashFlip ? ' flip' : ''}" id="fbox" data-flip>
             <div class="fc-face fc-front">
               <span class="fc-badge">${esc(badgeText)}</span>
-              ${showTag && fq.tag ? `<div style="font-size:12px;color:#94a3b8;font-weight:600">${esc(it.topicTitle)}</div>` : ''}
+              ${showTag && fq.tag ? `<div class="fc-front-meta">${esc(it.topicTitle)}</div>` : ''}
               <div class="fc-front-q">${esc(fq.q)}</div>
-              <div class="fc-hint">🔄 탭하여 뒤집기</div>
+              <div class="fc-front-meta">${esc(hintText)}</div>
+              <div class="fc-hint">🔄 탭하여 정답 확인</div>
             </div>
             <div class="fc-face fc-back">
               <div class="fc-back-head">
