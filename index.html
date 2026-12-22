@@ -7,6 +7,9 @@
   <meta name="color-scheme" content="dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>소방시설관리사 화재안전기준</title>
+  <link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" href="./images/icon-192.png" />
+<link rel="apple-touch-icon" href="./images/icon-192.png" />
   <style>
     :root {
       --bg: #0a0e14;
@@ -937,6 +940,9 @@
       }
       render();
     });
+    if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
   </script>
 </body>
 </html>
