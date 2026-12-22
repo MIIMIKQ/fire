@@ -544,7 +544,7 @@
     };
     const stripBlanks = (txt) => String(txt ?? '').replace(/\{\{([\s\S]+?)\}\}/g, '$1');
 
-    // ==================== 자동 빈칸 생성 엔진 (화재안전기준 전용) ====================
+    // ==================== 자동 빈칸 생성 엔진 (화재안전기준 빈칸 넣기 전용) ====================
     const FIRE_TERMS_CORE = [
       '주거용 주방자동소화장치','상업용 주방자동소화장치','캐비닛형자동소화장치','고체에어로졸자동소화장치',
       '자동확산소화기','소형소화기','대형소화기','호스릴옥내소화전설비','옥내소화전설비','옥외소화전설비',
@@ -929,10 +929,11 @@
       else { render(); requestAnimationFrame(() => scrollTo(0, ui.scrollMap.get(rKey(ui.route)) || 0)); }
     });
 
-    const renderBody = (it, reveal, terms = []) => {
+    const renderBody = (it, reveal, terms = [], rawOnly = false) => {
       if (!it.text) return '';
       if (terms.length) return hlHtml(stripBlanks(it.text), terms);
-      return parseBlanks(getStudyText(it)).map((seg) => {
+      const txt = rawOnly ? it.text : getStudyText(it);
+      return parseBlanks(txt).map((seg) => {
         if (seg.t === 'txt') return esc(seg.v);
         if (reveal) return `<span class="ans-hl">${esc(seg.a)}</span>`;
         if (ui.inputMode) {
@@ -954,7 +955,7 @@
     ).join('')}</div>`;
     const renderCard = (it, opt = {}) => {
       const m = isMem(it.uid), s = isMas(it.uid);
-      const body = renderBody(it, opt.reveal, opt.terms);
+      const body = renderBody(it, opt.reveal, opt.terms, Boolean(opt.reveal));
       return `<article class="card${m ? ' mem' : ''}">
         <div>${opt.tag ? `<span class="card-tag">${esc(it.topicTitle)}</span>` : ''}<div class="card-title">${opt.terms?.length ? hlHtml(it.title, opt.terms) : esc(it.title)}</div></div>
         ${body ? `<div class="card-body">${body}</div>` : ''}${renderImgs(it)}
@@ -992,9 +993,8 @@
 
     function makeFlashQuestion(it) {
       const rawTitle = String(it.title || '').trim();
-      const studyText = getStudyText(it);
-      const qSourceText = getStudyText(it, 'normal');
-      const blankCount = (studyText.match(/\{\{[\s\S]+?\}\}/g) || []).length;
+      const rawText = String(it.text || '').trim();
+      const blankCount = (rawText.match(/\{\{[\s\S]+?\}\}/g) || []).length;
       const isTruncated = rawTitle.endsWith('…') || rawTitle.endsWith('...');
 
       // 직접 작성한 짧은 정상 제목(또는 question 필드)은 그대로 사용
@@ -1010,7 +1010,7 @@
         secName = secMatch[1].replace(/^\d+(?:\.\d+)*\.?\s*/, '').trim();
       }
 
-      const firstLine = (qSourceText.split(/\r?\n/).find((l) => l.trim()) || '').trim();
+      const firstLine = (rawText.split(/\r?\n/).find((l) => l.trim()) || '').trim();
       const numMatch = firstLine.match(/^(\d+(?:\.\d+)*\.?)\s+/);
       let line = firstLine;
       if (numMatch) {
@@ -1122,7 +1122,7 @@
                 <span style="font-size:11px;color:#64748b">다시 탭하면 앞면</span>
               </div>
               ${!fq.tag ? `<div class="card-title">${esc(it.title)}</div>` : ''}
-              ${it.text ? `<div class="card-body">${renderBody(it, true)}</div>` : ''}
+              ${it.text ? `<div class="card-body">${renderBody(it, true, [], true)}</div>` : ''}
               ${renderImgs(it)}
             </div>
           </div>
