@@ -177,8 +177,8 @@
     .flash-box.flip { border-color: var(--accent); background: #141c29; align-items: stretch; text-align: left; }
     .flash-badge { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface2); color: var(--sub); }
     .flash-box.flip .flash-badge { background: var(--accent-soft); color: var(--accent); }
-    .flash-title { font-size: 20px; font-weight: 800; line-height: 1.5; word-break: keep-all; }
-    .flash-box.flip .flash-title { font-size: 16px; color: var(--sky); }
+    .flash-title { width: 100%; font-size: 18px; font-weight: 800; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+    .flash-box.flip .flash-title { font-size: 14px; font-weight: 700; color: var(--sky); }
     .flash-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .flash-nav button { height: 44px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 14px; font-weight: 700; }
     .flash-nav button:disabled { opacity: .35; }
@@ -491,18 +491,68 @@
       list.forEach((x) => { if (!arr.includes(x)) arr.push(x); });
       return arr;
     };
+
+    function makeFlashQuestion(it) {
+      const rawTitle = String(it.title || '').trim();
+      const rawText = String(it.text || '').trim();
+      const isTruncated = rawTitle.endsWith('…') || rawTitle.endsWith('...');
+
+      if (!isTruncated) {
+        return { tag: '', q: rawTitle };
+      }
+
+      let tag = '';
+      const secMatch = rawTitle.match(/^(\[[^\]]+\])\s*/);
+      if (secMatch) tag = secMatch[1];
+
+      const cleanText = rawText.replace(/\r?\n+/g, ' ').trim();
+      const numMatch = cleanText.match(/^(\d+(?:\.\d+)*\.?)\s+/);
+      let body = cleanText;
+      if (numMatch) {
+        tag = tag ? `${tag} ${numMatch[1]}` : numMatch[1];
+        body = cleanText.slice(numMatch[0].length).trim();
+      }
+
+      if (!body) {
+        return { tag, q: rawTitle.replace(/[…]+$|\.\.\.$/, '').trim() };
+      }
+
+      const pickFirstSentence = (str) => {
+        const m = str.match(/^.+?[.?!](?=\s|$)/);
+        return m ? m[0].trim() : str.trim();
+      };
+
+      const firstBlankPos = body.indexOf('{{');
+      if (firstBlankPos !== -1) {
+        const beforeBlank = body.slice(0, firstBlankPos).trim();
+        if (beforeBlank.length >= 10) {
+          const firstSent = pickFirstSentence(beforeBlank);
+          const qText = firstSent.length >= 10 ? firstSent : beforeBlank;
+          return { tag, q: qText.replace(/[:,\s]+$/, '') + ' ?' };
+        }
+        const masked = body.replace(/\{\{[\s\S]+?\}\}/g, '( ? )');
+        return { tag, q: pickFirstSentence(masked) };
+      }
+
+      return { tag, q: pickFirstSentence(body) };
+    }
+
     const renderFlash = (raw, showTag) => {
       const list = getOrdered(raw);
       if (!list.length) return '<div class="empty">표시할 카드가 없습니다.</div>';
       ui.flashIdx = Math.max(0, Math.min(ui.flashIdx, list.length - 1));
       const it = list[ui.flashIdx], m = isMem(it.uid), s = isMas(it.uid);
+      const fq = makeFlashQuestion(it);
+      const metaTag = [showTag ? it.topicTitle : '', fq.tag].filter(Boolean).join(' · ');
       return `<div class="flash-wrap">
         <div class="flash-top"><span>${ui.flashIdx + 1} / ${list.length}</span><button type="button" class="tool-btn" data-shuf>섞기</button></div>
         <div class="flash-box${ui.flashFlip ? ' flip' : ''}" id="fbox" data-flip>
           <span class="flash-badge">${ui.flashFlip ? '정답' : '문제'}</span>
-          ${showTag ? `<div class="card-tag">${esc(it.topicTitle)}</div>` : ''}
-          <div class="flash-title">${esc(it.title)}</div>
-          ${ui.flashFlip ? `${it.text ? `<div class="card-body">${renderBody(it, true)}</div>` : ''}${renderImgs(it)}` : ''}
+          ${metaTag ? `<div class="card-tag">${esc(metaTag)}</div>` : ''}
+          ${ui.flashFlip
+            ? `${!fq.tag ? `<div class="flash-title">${esc(it.title)}</div>` : ''}${it.text ? `<div class="card-body">${renderBody(it, true)}</div>` : ''}${renderImgs(it)}`
+            : `<div class="flash-title">${esc(fq.q)}</div>`
+          }
         </div>
         <div class="card-acts">
           <button type="button" class="act-btn${m ? ' mem-on' : ''}" data-mem="${esc(it.uid)}">${m ? '✓ 암기완료' : '암기완료'}</button>
