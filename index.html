@@ -314,3 +314,579 @@
         const url = `https://api.github.com/repos/${repo}/contents/${dir}?ref=${encodeURIComponent(CONFIG.githubBranch)}`;
         const r = await fetch(url);
         if (r.ok) {
+          const arr = await r.json();
+          if (Array.isArray(arr)) {
+            const files = arr
+              .filter((f) => f.type === 'file' && !f.name.startsWith('_') && !f.name.startsWith('.') && filterFn(f.name))
+              .map((f) => f.name)
+              .sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+            try { localStorage.setItem(cacheKey, JSON.stringify(files)); } catch {}
+            return files;
+          }
+        }
+      } catch {}
+      try { return JSON.parse(localStorage.getItem(cacheKey) || '[]'); } catch { return []; }
+    };
+    const normImg = (src) => {
+      const s = String(src || '').trim();
+      if (!s) return '';
+      return /^(https?:|data:|blob:|\.?\/|images\/)/i.test(s) ? s : `images/${s}`;
+    };
+
+    const data = { topics: [], allItems: [], rawDocs: null, rawLoading: false };
+
+    async function parseTopicCode(code, file) {
+      const trimmed = String(code || '').trim();
+      const base = file.replace(/\.js$/i, '');
+      const fallback = {
+        id: base,
+        order: Number((file.match(/^(\d+)/) || [])[1]) || 9999,
+        title: base.replace(/^\d+[_-]?/, '').replace(/_/g, ' '),
+        items: []
+      };
+      if (!trimmed) return fallback;
+
+      const blob = new Blob([trimmed], { type: 'text/javascript;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      try {
+        const mod = await import(blobUrl);
+        if (mod && mod.default && typeof mod.default === 'object') return mod.default;
+      } catch (e) {
+        try { return JSON.parse(trimmed); } catch {}
+        console.error(`주제 파싱 실패 (${file}):`, e);
+      } finally {
+        URL.revokeObjectURL(blobUrl);
+      }
+      return fallback;
+    }
+
+    async function loadTopics() {
+      const files = await listGitHubDir('topics', (name) => /\.js$/i.test(name) || !name.includes('.'));
+      const bust = Date.now();
+      const loaded = await Promise.all(files.map(async (file) => {
+        try {
+          const r = await fetch(`./topics/${encodeURIComponent(file)}?v=${bust}`, { cache: 'no-store' });
+          if (!r.ok) return null;
+          const raw = await parseTopicCode(await r.text(), file);
+          if (!raw || typeof raw !== 'object') return null;
+          const base = file.replace(/\.js$/i, '');
+          const id = raw.id || base;
+          const order = typeof raw.order === 'number' ? raw.order : (Number((file.match(/^(\d+)/) || [])[1]) || 9999);
+          const title = raw.title || base.replace(/^\d+[_-]?/, '').replace(/_/g, ' ');
+          const items = (raw.items || []).map((it, idx) => {
+            const iid = it.id || `item-${idx + 1}`;
+            const imgs = [];
+            if (it.image) imgs.push(normImg(it.image));
+            if (Array.isArray(it.images)) it.images.forEach((x) => { const n = normImg(x); if (n && !imgs.includes(n)) imgs.push(n); });
+            return {
+              uid: `${id}::${iid}`, topicId: id, topicTitle: title,
+              title: String(it.title ?? it.front ?? `항목 ${idx + 1}`).trim(),
+              text: String(it.text ?? it.back ?? it.content ?? '').trim(),
+              images: imgs
+            };
+          });
+          return { id, file, order, title, items };
+        } catch (e) { console.error(file, e); return null; }
+      }));
+      data.topics = loaded.filter(Boolean).sort((a, b) => a.order - b.order || a.file.localeCompare(b.file, 'ko', { numeric: true }));
+      data.allItems = data.topics.flatMap((t) => t.items);
+    }
+
+    async function ensureRawDocs() {
+      if (data.rawDocs !== null || data.rawLoading) return;
+      data.rawLoading = true;
+      const files = await listGitHubDir('raw-docs', (name) => /\.(txt|md)$/i.test(name) || !name.includes('.'));
+      const bust = Date.now();
+      const docs = await Promise.all(files.map(async (file) => {
+        try {
+          const r = await fetch(`./raw-docs/${encodeURIComponent(file)}?v=${bust}`, { cache: 'no-store' });
+          if (!r.ok) return null;
+          return { id: file, title: file.replace(/\.(txt|md)$/i, '').replace(/_/g, ' '), content: await r.text() };
+        } catch { return null; }
+      }));
+      data.rawDocs = docs.filter(Boolean);
+      data.rawLoading = false;
+      if (ui.route.view === 'raw-search') updateRawResults();
+      if (ui.route.view === 'raw-doc') render();
+    }
+
+    const appEl = document.getElementById('app');
+    const modalEl = document.getElementById('modal');
+    const ui = {
+      route: { view: 'home', params: {} }, overlay: null, scrollMap: new Map(),
+      topicTab: 'blank', masterTab: 'blank', memTab: 'memorized',
+      filterTopic: 'all', onlyUnmem: false, inputMode: false, allOpen: false, opened: new Set(),
+      flashIdx: 0, flashFlip: false, flashOrder: null,
+      rawQ: '', genQ: '', hitIdx: 0
+    };
+    const rKey = (r) => `${r.view}:${JSON.stringify(r.params || {})}`;
+    function nav(view, params = {}) {
+      ui.scrollMap.set(rKey(ui.route), scrollY);
+      ui.onlyUnmem = false; ui.inputMode = false; ui.allOpen = false; ui.opened.clear();
+      ui.flashIdx = 0; ui.flashFlip = false; ui.flashOrder = null; ui.hitIdx = 0;
+      if (view === 'topic') ui.topicTab = 'blank';
+      if (view === 'master') ui.masterTab = 'blank';
+      if (view === 'memorized') ui.memTab = 'memorized';
+      if (['blank', 'flashcard', 'tables'].includes(view)) ui.filterTopic = 'all';
+      ui.route = { view, params }; ui.overlay = null;
+      history.pushState({ view, params, overlay: null }, '', `#${view}`);
+      render(); scrollTo(0, 0);
+    }
+    function openOv(ov) {
+      ui.overlay = ov;
+      history.pushState({ view: ui.route.view, params: ui.route.params, overlay: ov }, '', `#${ui.route.view}--${ov.type}`);
+      renderOverlay();
+    }
+    function closeOv() {
+      const hadOverlay = Boolean(ui.overlay);
+      ui.overlay = null;
+      renderOverlay();
+      if (hadOverlay && history.state && history.state.overlay) {
+        history.back();
+      }
+    }
+    addEventListener('popstate', (e) => {
+      const s = e.state || { view: 'home', params: {}, overlay: null };
+      const same = s.view === ui.route.view && JSON.stringify(s.params || {}) === JSON.stringify(ui.route.params || {});
+      ui.route = { view: s.view, params: s.params || {} }; ui.overlay = s.overlay || null;
+      if (same) renderOverlay();
+      else { render(); requestAnimationFrame(() => scrollTo(0, ui.scrollMap.get(rKey(ui.route)) || 0)); }
+    });
+
+    const renderBody = (it, reveal, terms = []) => {
+      if (!it.text) return '';
+      if (terms.length) return hlHtml(stripBlanks(it.text), terms);
+      return parseBlanks(it.text).map((seg) => {
+        if (seg.t === 'txt') return esc(seg.v);
+        if (reveal) return `<span class="ans-hl">${esc(seg.a)}</span>`;
+        if (ui.inputMode) return `<input class="blank-inp" type="text" data-ans="${esc(seg.a)}" placeholder="입력" autocomplete="off">`;
+        const k = `${it.uid}:${seg.i}`, open = ui.allOpen || ui.opened.has(k);
+        return `<button type="button" class="blank${open ? ' open' : ''}" data-bk="${esc(k)}">${esc(seg.a)}</button>`;
+      }).join('');
+    };
+    const renderImgs = (it) => !it.images.length ? '' : `<div class="card-imgs">${it.images.map((src) =>
+      `<button type="button" class="img-btn" data-img="${esc(src)}" data-cap="${esc(it.title)}"><img src="${esc(src)}" alt="${esc(it.title)}" loading="lazy"></button>`
+    ).join('')}</div>`;
+    const renderCard = (it, opt = {}) => {
+      const m = isMem(it.uid), s = isMas(it.uid);
+      const body = renderBody(it, opt.reveal, opt.terms);
+      return `<article class="card${m ? ' mem' : ''}">
+        <div>${opt.tag ? `<div class="card-tag">${esc(it.topicTitle)}</div>` : ''}<div class="card-title">${opt.terms?.length ? hlHtml(it.title, opt.terms) : esc(it.title)}</div></div>
+        ${body ? `<div class="card-body">${body}</div>` : ''}${renderImgs(it)}
+        <div class="card-acts">
+          <button type="button" class="act-btn${m ? ' mem-on' : ''}" data-mem="${esc(it.uid)}">${m ? '✓ 암기완료' : '암기완료'}</button>
+          <button type="button" class="act-btn${s ? ' mas-on' : ''}" data-mas="${esc(it.uid)}">${s ? '★ 마스터카드' : '☆ 마스터카드'}</button>
+        </div></article>`;
+    };
+    const filterChips = () => `<div class="chip-scroll">
+      <button type="button" class="chip${ui.filterTopic === 'all' ? ' active' : ''}" data-ft="all">전체</button>
+      ${data.topics.map((t) => `<button type="button" class="chip${ui.filterTopic === t.id ? ' active' : ''}" data-ft="${esc(t.id)}">${esc(t.title)}</button>`).join('')}
+    </div>`;
+    const getFiltered = () => data.allItems.filter((it) => (ui.filterTopic === 'all' || it.topicId === ui.filterTopic) && (!ui.onlyUnmem || !isMem(it.uid)));
+    const getOrdered = (list) => {
+      if (!ui.flashOrder) return list;
+      const map = new Map(list.map((x) => [x.uid, x]));
+      const arr = ui.flashOrder.map((u) => map.get(u)).filter(Boolean);
+      list.forEach((x) => { if (!arr.includes(x)) arr.push(x); });
+      return arr;
+    };
+    const renderFlash = (raw, showTag) => {
+      const list = getOrdered(raw);
+      if (!list.length) return '<div class="empty">표시할 카드가 없습니다.</div>';
+      ui.flashIdx = Math.max(0, Math.min(ui.flashIdx, list.length - 1));
+      const it = list[ui.flashIdx], m = isMem(it.uid), s = isMas(it.uid);
+      const masked = it.text ? parseBlanks(it.text).map((g) => g.t === 'txt' ? esc(g.v) : '<span class="blank">빈칸</span>').join('') : '';
+      return `<div class="flash-wrap">
+        <div class="flash-top"><span>${ui.flashIdx + 1} / ${list.length}</span><button type="button" class="tool-btn" data-shuf>섞기</button></div>
+        <div class="flash-box${ui.flashFlip ? ' flip' : ''}" id="fbox" data-flip>
+          <span class="flash-badge">${ui.flashFlip ? '정답' : '문제'}</span>
+          ${showTag ? `<div class="card-tag">${esc(it.topicTitle)}</div>` : ''}
+          <div class="flash-title">${esc(it.title)}</div>
+          ${ui.flashFlip ? `${it.text ? `<div class="card-body">${renderBody(it, true)}</div>` : ''}${renderImgs(it)}` : (masked ? `<div class="card-body">${masked}</div>` : '')}
+        </div>
+        <div class="card-acts">
+          <button type="button" class="act-btn${m ? ' mem-on' : ''}" data-mem="${esc(it.uid)}">${m ? '✓ 암기완료' : '암기완료'}</button>
+          <button type="button" class="act-btn${s ? ' mas-on' : ''}" data-mas="${esc(it.uid)}">${s ? '★ 마스터카드' : '☆ 마스터카드'}</button>
+        </div>
+        <div class="flash-nav">
+          <button type="button" data-fprev ${ui.flashIdx <= 0 ? 'disabled' : ''}>이전</button>
+          <button type="button" data-flip>${ui.flashFlip ? '문제 보기' : '정답 보기'}</button>
+          <button type="button" data-fnext ${ui.flashIdx >= list.length - 1 ? 'disabled' : ''}>다음</button>
+        </div></div>`;
+    };
+
+    function renderHome() {
+      const total = data.allItems.length;
+      const memCnt = data.allItems.filter((it) => isMem(it.uid)).length;
+      const masCnt = data.allItems.filter((it) => isMas(it.uid)).length;
+      const imgCnt = data.allItems.reduce((a, it) => a + it.images.length, 0);
+      const pct = total ? Math.round((memCnt / total) * 100) : 0;
+      const d = saved.examDates;
+
+      appEl.innerHTML = `
+        <h1 class="app-title">${esc(CONFIG.title)}</h1>
+        <div class="exam-grid">
+          <button type="button" class="exam-chip" data-ov="exam">
+            <div><span class="exam-label">1차 시험일</span><span class="exam-date">${esc(d.first || '날짜 설정')}</span></div>
+            <span class="exam-dday">${esc(formatDday(d.first))}</span>
+          </button>
+          <button type="button" class="exam-chip" data-ov="exam">
+            <div><span class="exam-label">2차 시험일</span><span class="exam-date">${esc(d.second || '날짜 설정')}</span></div>
+            <span class="exam-dday">${esc(formatDday(d.second))}</span>
+          </button>
+        </div>
+        <div class="user-row">
+          <button type="button" class="user-btn" data-ov="user">
+            <span class="user-dot"></span><span class="user-label">ID</span><span class="user-val">${esc(saved.currentUserId)}</span>
+          </button>
+          <button type="button" class="reset-btn" data-ov="reset">초기화</button>
+        </div>
+        <div class="methods">
+          <button type="button" class="method-btn" data-nav="blank"><span class="dot b"></span>빈칸넣기</button>
+          <button type="button" class="method-btn" data-nav="flashcard"><span class="dot f"></span>플래시카드</button>
+          <button type="button" class="method-btn" data-nav="raw-search"><span class="dot r"></span>원문검색</button>
+          <button type="button" class="method-btn" data-nav="search"><span class="dot s"></span>일반검색</button>
+        </div>
+        <div class="progress-strip">
+          <button type="button" class="progress-cell" data-nav="memorized"><span class="p-lbl">암기완료</span><span class="p-val mem">${pct}%</span></button>
+          <button type="button" class="progress-cell" data-nav="master"><span class="p-lbl">마스터카드</span><span class="p-val mas">${masCnt}</span></button>
+          <button type="button" class="progress-cell" data-nav="tables"><span class="p-lbl">표이미지</span><span class="p-val img">${imgCnt}</span></button>
+        </div>
+        <div class="topic-list">
+          ${data.topics.length ? data.topics.map((t, i) => {
+            const done = t.items.filter((x) => isMem(x.uid)).length, tot = t.items.length, p = tot ? Math.round((done / tot) * 100) : 0;
+            return `<button type="button" class="topic-row" data-topic="${esc(t.id)}">
+              <div class="topic-left"><span class="topic-num">${i + 1}</span><span class="topic-title">${esc(t.title)}</span></div>
+              <span class="topic-cnt${tot && done === tot ? ' done' : ''}">${done}/${tot}</span>
+              <span class="topic-bar" style="width:${p}%"></span></button>`;
+          }).join('') : '<div class="empty">topics 폴더에 주제 파일을 추가하세요.</div>'}
+        </div>`;
+    }
+
+    function updateRawResults() {
+      const box = document.getElementById('raw-res'); if (!box) return;
+      const docs = data.rawDocs || [], q = ui.rawQ.trim();
+      if (!q) {
+        box.innerHTML = docs.length ? docs.map((d) => `<button type="button" class="raw-card" data-rdoc="${esc(d.id)}"><div class="raw-head"><span class="raw-title">${esc(d.title)}</span><span class="raw-badge">원문</span></div></button>`).join('') : '<div class="empty">raw-docs 폴더에 원문 파일을 추가하세요.</div>';
+        return;
+      }
+      const terms = getTerms(q), low = terms.map((x) => x.toLowerCase()), res = [];
+      for (const doc of docs) {
+        const comb = `${doc.title}\n${doc.content}`.toLowerCase();
+        if (!low.every((t) => comb.includes(t))) continue;
+        const exact = [], part = []; let hits = 0;
+        doc.content.split(/\r?\n/).forEach((line, idx) => {
+          const tr = line.trim(); if (!tr) return;
+          const tl = tr.toLowerCase(); let mc = 0, lh = 0;
+          for (const t of low) { let p = 0, f = false; while ((p = tl.indexOf(t, p)) !== -1) { lh++; p += t.length; f = true; } if (f) mc++; }
+          if (lh) { hits += lh; (mc === low.length ? exact : part).push({ ln: idx + 1, tx: tr }); }
+        });
+        res.push({ doc, hits: hits + (low.some((t) => doc.title.toLowerCase().includes(t)) ? 1 : 0), ex: exact.length, snips: [...exact, ...part].slice(0, 6) });
+      }
+      res.sort((a, b) => b.ex - a.ex || b.hits - a.hits);
+      box.innerHTML = res.length ? res.map((r) => `<button type="button" class="raw-card" data-rdoc="${esc(r.doc.id)}">
+        <div class="raw-head"><span class="raw-title">${hlHtml(r.doc.title, terms)}</span><span class="raw-badge">${r.hits}건</span></div>
+        ${r.snips.map((s) => `<div class="raw-snip"><span class="raw-ln">${s.ln}</span>${hlHtml(s.tx, terms)}</div>`).join('')}
+      </button>`).join('') : '<div class="empty">검색 결과가 없습니다.</div>';
+    }
+
+    function updateGenResults() {
+      const box = document.getElementById('gen-res'); if (!box) return;
+      const q = ui.genQ.trim();
+      if (!q) { box.innerHTML = `<div class="empty">총 ${data.allItems.length}개 항목</div>`; return; }
+      const terms = getTerms(q), low = terms.map((x) => x.toLowerCase());
+      const matches = data.allItems.filter((it) => {
+        const h = `${it.topicTitle}\n${it.title}\n${stripBlanks(it.text)}`.toLowerCase();
+        return low.every((t) => h.includes(t));
+      });
+      box.innerHTML = matches.length ? matches.map((it) => renderCard(it, { tag: true, reveal: true, terms })).join('') : '<div class="empty">검색 결과가 없습니다.</div>';
+    }
+
+    function jumpHit(delta, scroll = true) {
+      const ms = [...document.querySelectorAll('#rdoc-body mark.hl')];
+      const st = document.getElementById('hit-st');
+      if (!ms.length) { if (st) st.textContent = '0 / 0'; return; }
+      ms.forEach((m) => m.classList.remove('cur'));
+      ui.hitIdx = (ui.hitIdx + delta + ms.length) % ms.length;
+      ms[ui.hitIdx].classList.add('cur');
+      if (st) st.textContent = `${ui.hitIdx + 1} / ${ms.length}`;
+      if (scroll) ms[ui.hitIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function render() {
+      const { view, params } = ui.route;
+      if (view === 'home') { renderHome(); renderOverlay(); return; }
+      if (view === 'topic') {
+        const t = data.topics.find((x) => x.id === params.topicId);
+        if (!t) { appEl.innerHTML = '<div class="empty">주제를 찾을 수 없습니다.</div>'; return; }
+        const done = t.items.filter((x) => isMem(x.uid)).length, imgs = t.items.filter((x) => x.images.length);
+        const list = ui.onlyUnmem ? t.items.filter((x) => !isMem(x.uid)) : t.items;
+        let body = '';
+        if (ui.topicTab === 'blank') {
+          body = `<div class="toolbar">
+            <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 보기'}</button>
+            <button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button>
+            <button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button>
+          </div><div class="card-list">${list.length ? list.map((x) => renderCard(x)).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div>`;
+        } else if (ui.topicTab === 'flashcard') {
+          body = `<div class="toolbar"><button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button></div>${renderFlash(list, false)}`;
+        } else {
+          body = `<div class="card-list">${imgs.length ? imgs.map((x) => renderCard(x, { reveal: true })).join('') : '<div class="empty">등록된 표이미지가 없습니다.</div>'}</div>`;
+        }
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">${esc(t.title)}</h1><div class="sub-count">${done} / ${t.items.length}</div></div>
+          <div class="tab-row">
+            <button type="button" class="tab-btn${ui.topicTab === 'blank' ? ' active' : ''}" data-ttab="blank">빈칸넣기</button>
+            <button type="button" class="tab-btn${ui.topicTab === 'flashcard' ? ' active' : ''}" data-ttab="flashcard">플래시카드</button>
+            <button type="button" class="tab-btn${ui.topicTab === 'tables' ? ' active' : ''}" data-ttab="tables">표이미지 (${imgs.length})</button>
+          </div>${body}</div>`;
+      } else if (view === 'blank') {
+        const list = getFiltered();
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">빈칸넣기</h1><div class="sub-count">${list.length}개</div></div>${filterChips()}
+          <div class="toolbar">
+            <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 보기'}</button>
+            <button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button>
+            <button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button>
+          </div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: ui.filterTopic === 'all' })).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div></div>`;
+      } else if (view === 'flashcard') {
+        const list = getFiltered();
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">플래시카드</h1><div class="sub-count">${list.length}개</div></div>${filterChips()}
+          <div class="toolbar"><button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button></div>${renderFlash(list, ui.filterTopic === 'all')}</div>`;
+      } else if (view === 'master') {
+        const list = data.allItems.filter((x) => isMas(x.uid));
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">마스터카드</h1><div class="sub-count">${list.length}개</div></div>
+          <div class="tab-row">
+            <button type="button" class="tab-btn${ui.masterTab === 'blank' ? ' active' : ''}" data-mtab="blank">빈칸넣기</button>
+            <button type="button" class="tab-btn${ui.masterTab === 'flashcard' ? ' active' : ''}" data-mtab="flashcard">플래시카드</button>
+          </div>
+          ${ui.masterTab === 'blank' ? `<div class="toolbar"><button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 보기'}</button><button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button></div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true })).join('') : '<div class="empty">등록된 마스터카드가 없습니다.</div>'}</div>` : renderFlash(list, true)}</div>`;
+      } else if (view === 'memorized') {
+        const m = data.allItems.filter((x) => isMem(x.uid)), u = data.allItems.filter((x) => !isMem(x.uid));
+        const list = ui.memTab === 'memorized' ? m : u;
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">암기완료</h1><div class="sub-count">${m.length} / ${data.allItems.length}</div></div>
+          <div class="tab-row">
+            <button type="button" class="tab-btn${ui.memTab === 'memorized' ? ' active' : ''}" data-memtab="memorized">암기완료 (${m.length})</button>
+            <button type="button" class="tab-btn${ui.memTab === 'unmemorized' ? ' active' : ''}" data-memtab="unmemorized">미암기 (${u.length})</button>
+          </div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true })).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div></div>`;
+      } else if (view === 'tables') {
+        const list = data.allItems.filter((x) => x.images.length && (ui.filterTopic === 'all' || x.topicId === ui.filterTopic));
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">표이미지</h1><div class="sub-count">${list.length}개</div></div>${filterChips()}
+          <div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true, reveal: true })).join('') : '<div class="empty">등록된 표이미지가 없습니다.</div>'}</div></div>`;
+      } else if (view === 'raw-search') {
+        appEl.innerHTML = `<div class="sub-page"><h1 class="sub-title">원문검색</h1>
+          <div class="search-row"><input id="raw-inp" class="search-inp" type="search" placeholder="검색어 입력" value="${esc(ui.rawQ)}" autocomplete="off"><button type="button" class="search-clr" data-clr-raw>지우기</button></div>
+          <div id="raw-res" class="card-list"></div></div>`;
+        if (data.rawDocs === null) { document.getElementById('raw-res').innerHTML = '<div class="empty">불러오는 중...</div>'; ensureRawDocs(); }
+        else updateRawResults();
+      } else if (view === 'raw-doc') {
+        if (data.rawDocs === null) { appEl.innerHTML = '<div class="empty">불러오는 중...</div>'; ensureRawDocs(); return; }
+        const doc = data.rawDocs.find((d) => d.id === params.docId);
+        if (!doc) { appEl.innerHTML = '<div class="empty">원문을 찾을 수 없습니다.</div>'; return; }
+        const terms = getTerms(params.q || '');
+        appEl.innerHTML = `<div class="sub-page"><h1 class="sub-title">${esc(doc.title)}</h1>
+          ${terms.length ? '<div class="toolbar"><button type="button" class="tool-btn" data-jump="-1">이전 일치</button><button type="button" class="tool-btn" data-jump="1">다음 일치</button><span class="tool-btn" id="hit-st"></span></div>' : ''}
+          <div class="raw-body" id="rdoc-body">${terms.length ? hlHtml(doc.content, terms) : esc(doc.content)}</div></div>`;
+        if (terms.length) jumpHit(0, false);
+      } else if (view === 'search') {
+        appEl.innerHTML = `<div class="sub-page"><h1 class="sub-title">일반검색</h1>
+          <div class="search-row"><input id="gen-inp" class="search-inp" type="search" placeholder="검색어 입력" value="${esc(ui.genQ)}" autocomplete="off"><button type="button" class="search-clr" data-clr-gen>지우기</button></div>
+          <div id="gen-res" class="card-list"></div></div>`;
+        updateGenResults();
+      }
+      renderOverlay();
+    }
+
+    function renderOverlay() {
+      const ov = ui.overlay;
+      if (!ov) { modalEl.innerHTML = ''; return; }
+      if (ov.type === 'exam') {
+        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="exam-form" class="modal-box"><h2 class="modal-title">시험일 설정</h2>
+          <div><label class="f-lbl" for="e1">1차 시험일</label><input id="e1" class="f-inp" type="date" value="${esc(saved.examDates.first)}"></div>
+          <div><label class="f-lbl" for="e2">2차 시험일</label><input id="e2" class="f-inp" type="date" value="${esc(saved.examDates.second)}"></div>
+          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>취소</button><button type="submit" class="btn-ok">저장</button></div></form></div>`;
+      } else if (ov.type === 'user') {
+        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="user-form" class="modal-box"><h2 class="modal-title">개인 아이디</h2>
+          <div class="u-list">${Object.keys(saved.users).map((id) => `<button type="button" class="u-pill${id === saved.currentUserId ? ' active' : ''}" data-uid="${esc(id)}">${esc(id)}</button>`).join('')}</div>
+          <div><label class="f-lbl" for="new-uid">새 아이디 입력</label><input id="new-uid" class="f-inp" type="text" placeholder="새 아이디 입력" autocomplete="off" enterkeyhint="done"></div>
+          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>닫기</button><button type="submit" class="btn-ok">생성 / 전환</button></div></form></div>`;
+      } else if (ov.type === 'reset') {
+        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><div class="modal-box"><h2 class="modal-title">${esc(saved.currentUserId)} 암기 기록 초기화</h2>
+          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>취소</button><button type="button" class="btn-del" data-do-reset>초기화</button></div></div></div>`;
+      } else if (ov.type === 'img') {
+        modalEl.innerHTML = `<div class="lightbox" data-backdrop><img src="${esc(ov.src)}" alt="${esc(ov.cap)}" data-zoom>${ov.cap ? `<div class="lightbox-cap">${esc(ov.cap)}</div>` : ''}</div>`;
+      }
+    }
+
+    const currentFlashLen = () => {
+      if (ui.route.view === 'topic') {
+        const t = data.topics.find((x) => x.id === ui.route.params.topicId);
+        return t ? (ui.onlyUnmem ? t.items.filter((x) => !isMem(x.uid)).length : t.items.length) : 0;
+      }
+      if (ui.route.view === 'master') return data.allItems.filter((x) => isMas(x.uid)).length;
+      return getFiltered().length;
+    };
+
+    appEl.addEventListener('click', (e) => {
+      const t = e.target, c = (s) => t.closest(s);
+      if (c('[data-nav]')) return nav(c('[data-nav]').dataset.nav);
+      if (c('[data-topic]')) return nav('topic', { topicId: c('[data-topic]').dataset.topic });
+      if (c('[data-ov]')) return openOv({ type: c('[data-ov]').dataset.ov });
+      if (c('[data-ttab]')) { ui.topicTab = c('[data-ttab]').dataset.ttab; ui.flashIdx = 0; ui.flashFlip = false; return render(); }
+      if (c('[data-mtab]')) { ui.masterTab = c('[data-mtab]').dataset.mtab; ui.flashIdx = 0; ui.flashFlip = false; return render(); }
+      if (c('[data-memtab]')) { ui.memTab = c('[data-memtab]').dataset.memtab; return render(); }
+      if (c('[data-ft]')) { ui.filterTopic = c('[data-ft]').dataset.ft; ui.flashIdx = 0; ui.flashFlip = false; ui.flashOrder = null; return render(); }
+      if (c('[data-allopen]')) { ui.allOpen = !ui.allOpen; if (!ui.allOpen) ui.opened.clear(); return render(); }
+      if (c('[data-inpmode]')) { ui.inputMode = !ui.inputMode; return render(); }
+      if (c('[data-unmem]')) { ui.onlyUnmem = !ui.onlyUnmem; ui.flashIdx = 0; ui.flashFlip = false; return render(); }
+      if (c('[data-bk]')) { const el = c('[data-bk]'), k = el.dataset.bk; el.classList.toggle('open') ? ui.opened.add(k) : ui.opened.delete(k); return; }
+      if (c('[data-img]')) { e.stopPropagation(); const b = c('[data-img]'); return openOv({ type: 'img', src: b.dataset.img, cap: b.dataset.cap }); }
+      if (c('[data-mem]')) { toggleMem(c('[data-mem]').dataset.mem); return ui.route.view === 'search' ? updateGenResults() : render(); }
+      if (c('[data-mas]')) { toggleMas(c('[data-mas]').dataset.mas); return ui.route.view === 'search' ? updateGenResults() : render(); }
+      if (c('[data-flip]')) { ui.flashFlip = !ui.flashFlip; return render(); }
+      if (c('[data-fprev]')) { if (ui.flashIdx > 0) { ui.flashIdx--; ui.flashFlip = false; render(); } return; }
+      if (c('[data-fnext]')) { if (ui.flashIdx < currentFlashLen() - 1) { ui.flashIdx++; ui.flashFlip = false; render(); } return; }
+      if (c('[data-shuf]')) {
+        const ids = data.allItems.map((x) => x.uid);
+        for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+        ui.flashOrder = ids; ui.flashIdx = 0; ui.flashFlip = false; return render();
+      }
+      if (c('[data-rdoc]')) return nav('raw-doc', { docId: c('[data-rdoc]').dataset.rdoc, q: ui.rawQ.trim() });
+      if (c('[data-jump]')) return jumpHit(Number(c('[data-jump]').dataset.jump), true);
+      if (c('[data-clr-raw]')) { ui.rawQ = ''; const el = document.getElementById('raw-inp'); if (el) { el.value = ''; el.focus(); } return updateRawResults(); }
+      if (c('[data-clr-gen]')) { ui.genQ = ''; const el = document.getElementById('gen-inp'); if (el) { el.value = ''; el.focus(); } return updateGenResults(); }
+    });
+
+    let rt, gt;
+    appEl.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.id === 'raw-inp') { ui.rawQ = t.value; clearTimeout(rt); rt = setTimeout(updateRawResults, 120); }
+      else if (t.id === 'gen-inp') { ui.genQ = t.value; clearTimeout(gt); gt = setTimeout(updateGenResults, 120); }
+      else if (t.classList.contains('blank-inp')) {
+        const exp = (t.dataset.ans || '').replace(/\s+/g, '').toLowerCase();
+        const act = t.value.replace(/\s+/g, '').toLowerCase();
+        t.classList.remove('ok', 'no');
+        if (!act) return;
+        if (act === exp) t.classList.add('ok');
+        else if (act.length >= exp.length) t.classList.add('no');
+      }
+    });
+
+    let sx = 0, sy = 0;
+    appEl.addEventListener('touchstart', (e) => { if (e.target.closest('#fbox')) { sx = e.changedTouches[0].clientX; sy = e.changedTouches[0].clientY; } }, { passive: true });
+    appEl.addEventListener('touchend', (e) => {
+      if (!e.target.closest('#fbox')) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0 && ui.flashIdx < currentFlashLen() - 1) { ui.flashIdx++; ui.flashFlip = false; render(); }
+        else if (dx > 0 && ui.flashIdx > 0) { ui.flashIdx--; ui.flashFlip = false; render(); }
+      }
+    }, { passive: true });
+
+    function applyNewUser() {
+      const inp = document.getElementById('new-uid');
+      if (inp) inp.blur();
+      const v = inp ? inp.value.trim() : '';
+      if (!v) { if (inp) inp.focus(); return; }
+      switchUser(v);
+      closeOv();
+      render();
+    }
+
+    modalEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (e.target.id === 'user-form') {
+        applyNewUser();
+      } else if (e.target.id === 'exam-form') {
+        saved.examDates = { first: document.getElementById('e1').value, second: document.getElementById('e2').value };
+        persist();
+        closeOv();
+        render();
+      }
+    });
+
+    modalEl.addEventListener('click', (e) => {
+      const t = e.target, c = (s) => t.closest(s);
+      if (c('[data-zoom]')) { e.stopPropagation(); const im = c('[data-zoom]'); const z = im.dataset.z === '1'; im.dataset.z = z ? '0' : '1'; im.style.transform = z ? 'scale(1)' : 'scale(1.85)'; return; }
+      if (c('[data-uid]')) { switchUser(c('[data-uid]').dataset.uid); closeOv(); render(); return; }
+      if (c('[data-do-reset]')) { resetUser(); closeOv(); render(); return; }
+      if (t.hasAttribute('data-backdrop') || c('[data-close-btn]')) { closeOv(); }
+    });
+
+    const ptrEl = document.getElementById('ptr');
+    let ptrStartX = 0, ptrStartY = 0, ptrDist = 0, ptrActive = false;
+    const PTR_THRESHOLD = 68;
+
+    document.addEventListener('touchstart', (e) => {
+      if (ui.overlay || window.scrollY > 2 || e.touches.length !== 1) { ptrActive = false; return; }
+      ptrStartX = e.touches[0].clientX;
+      ptrStartY = e.touches[0].clientY;
+      ptrDist = 0;
+      ptrActive = true;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!ptrActive || ui.overlay) return;
+      if (window.scrollY > 2) { ptrActive = false; ptrEl.style.height = '0px'; return; }
+      const dx = Math.abs(e.touches[0].clientX - ptrStartX);
+      const dy = e.touches[0].clientY - ptrStartY;
+      if (dy > 8 && dy > dx * 1.3) {
+        ptrDist = Math.min(96, (dy - 8) * 0.55);
+        ptrEl.classList.add('pulling');
+        ptrEl.style.height = `${ptrDist}px`;
+        if (ptrDist >= PTR_THRESHOLD) {
+          ptrEl.classList.add('ready');
+          ptrEl.textContent = '↻ 놓으면 새로고침';
+        } else {
+          ptrEl.classList.remove('ready');
+          ptrEl.textContent = '↓ 당겨서 새로고침';
+        }
+      } else if (ptrDist > 0) {
+        ptrDist = 0;
+        ptrEl.style.height = '0px';
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+      if (!ptrActive) return;
+      ptrActive = false;
+      ptrEl.classList.remove('pulling');
+      if (ptrDist >= PTR_THRESHOLD) {
+        ptrEl.classList.add('ready');
+        ptrEl.style.height = '42px';
+        ptrEl.textContent = '새로고침 중...';
+        try {
+          sessionStorage.setItem('fire_restore_route', JSON.stringify({
+            route: ui.route, topicTab: ui.topicTab, masterTab: ui.masterTab,
+            memTab: ui.memTab, rawQ: ui.rawQ, genQ: ui.genQ
+          }));
+        } catch {}
+        location.reload();
+      } else {
+        ptrEl.style.height = '0px';
+        ptrEl.classList.remove('ready');
+      }
+      ptrDist = 0;
+    }, { passive: true });
+
+    let pendingRestore = null;
+    try {
+      const rawR = sessionStorage.getItem('fire_restore_route');
+      if (rawR) { pendingRestore = JSON.parse(rawR); sessionStorage.removeItem('fire_restore_route'); }
+    } catch {}
+
+    history.replaceState({ view: 'home', params: {}, overlay: null }, '', '#home');
+    render();
+    loadTopics().then(() => {
+      if (pendingRestore && pendingRestore.route && pendingRestore.route.view !== 'home') {
+        ui.topicTab = pendingRestore.topicTab || 'blank';
+        ui.masterTab = pendingRestore.masterTab || 'blank';
+        ui.memTab = pendingRestore.memTab || 'memorized';
+        ui.rawQ = pendingRestore.rawQ || '';
+        ui.genQ = pendingRestore.genQ || '';
+        ui.route = pendingRestore.route;
+        history.pushState({ view: ui.route.view, params: ui.route.params, overlay: null }, '', `#${ui.route.view}`);
+      }
+      render();
+    });
+  </script>
+</body>
+</html>
