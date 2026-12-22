@@ -44,6 +44,7 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: rgba(100,116,139,.4); border-radius: 999px; }
 
+    /* 당겨서 새로고침 */
     .ptr {
       height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
       font-size: 13px; font-weight: 700; color: var(--sub); transition: height .18s ease;
@@ -56,6 +57,7 @@
       padding: calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
     }
 
+    /* ==================== 메인 상단 헤더 ==================== */
     .home-header {
       display: flex; flex-direction: column; gap: 10px;
       padding-bottom: 14px; margin-bottom: 14px;
@@ -92,6 +94,7 @@
     .dday-2 { background: rgba(76,5,25,.65); color: #fda4af; border: 1px solid rgba(159,18,57,.7); }
     .dday-val { font-weight: 800; }
 
+    /* ==================== 나의 학습 진도율 (컴팩트 카드) ==================== */
     .progress-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 12px 14px; margin-bottom: 14px;
@@ -130,6 +133,7 @@
     .prog-cell-lbl { font-size: 10px; font-weight: 600; color: var(--sub); line-height: 1.2; }
     .prog-cell-val { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; }
 
+    /* ==================== 학습 모드 탭 & 검색 바 ==================== */
     .mode-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
     .mode-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
@@ -162,6 +166,7 @@
     }
     .table-only-btn:active { border-color: var(--rose); color: #fff; }
 
+    /* ==================== 파일별 주제 섹션 ==================== */
     .sec-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
     }
@@ -204,6 +209,7 @@
     .tc-bar-track { width: 100%; height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; }
     .tc-bar-fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
 
+    /* 주제 카드 6색 팔레트 */
     .c0 .tc-badge { background: rgba(244,63,94,.14); color: #fda4af; border-color: rgba(244,63,94,.3); }
     .c0 .tc-ico { color: #fb7185; }
     .c0 .tc-bar-fill { background: linear-gradient(90deg, #f43f5e, #fb923c); }
@@ -228,6 +234,7 @@
     .c5 .tc-ico { color: #818cf8; }
     .c5 .tc-bar-fill { background: linear-gradient(90deg, #6366f1, #38bdf8); }
 
+    /* ==================== 서브 페이지 (상단 고정 없음, 뒤로가기 버튼 없음) ==================== */
     .sub-page { display: flex; flex-direction: column; gap: 14px; }
     .sub-title { margin: 0; font-size: 19px; font-weight: 800; color: #fff; word-break: keep-all; letter-spacing: -0.02em; }
     .sub-count { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 600; }
@@ -267,6 +274,7 @@
     }
     .tool-btn.active { background: rgba(244,63,94,.18); border-color: rgba(244,63,94,.45); color: #fda4af; }
 
+    /* ==================== 학습 카드 (Cloze 빈칸넣기) ==================== */
     .card-list { display: flex; flex-direction: column; gap: 12px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
@@ -281,11 +289,14 @@
     .card-title { font-size: 14px; font-weight: 800; color: #fff; line-height: 1.45; }
     .card-body { font-size: 15px; line-height: 1.9; color: #e2e8f0; white-space: pre-wrap; word-break: keep-all; }
 
+    /* Cloze 빈칸 스타일 (원문수정전.html 스타일) */
     .blank {
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 52px; padding: 1px 9px; margin: 1px 2px; border-radius: 7px;
+      min-width: 48px; max-width: 100%; padding: 1px 9px; margin: 1px 2px; border-radius: 7px;
       background: #1e293b; border: 1px dashed #475569;
-      color: transparent; font-weight: 700; font-size: .92em; user-select: none; transition: all .18s;
+      color: transparent; font-weight: 700; font-size: .92em; line-height: 1.45;
+      white-space: normal; text-align: center; vertical-align: middle;
+      user-select: none; transition: all .18s;
     }
     .blank.open {
       background: rgba(244,63,94,.18); border: 1px solid rgba(244,63,94,.45);
@@ -319,6 +330,7 @@
     .act-btn.mem-on { background: rgba(16,185,129,.16); border-color: rgba(16,185,129,.55); color: #6ee7b7; }
     .act-btn.mas-on { background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.55); color: #fcd34d; }
 
+    /* ==================== 3D 플래시카드 ==================== */
     .flash-wrap { display: flex; flex-direction: column; gap: 14px; }
     .flash-bar {
       display: flex; align-items: center; gap: 10px;
@@ -377,6 +389,7 @@
     .fn-btn.main { background: #e11d48; border-color: #f43f5e; color: #fff; box-shadow: 0 8px 20px rgba(225,29,72,.28); }
     .fn-btn:disabled { opacity: .35; }
 
+    /* ==================== 검색 ==================== */
     .search-row { display: flex; gap: 8px; }
     .search-inp {
       flex: 1; height: 44px; padding: 0 14px; border-radius: 12px;
@@ -415,6 +428,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
     }
 
+    /* ==================== 모달 & 이미지 확대 뷰어 ==================== */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(2,6,14,.78); backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
@@ -495,6 +509,17 @@
       persist();
     };
     const resetUser = () => { saved.users[saved.currentUserId] = { memorized: {}, master: {} }; persist(); };
+    const getBlankLevel = () => saved.blankLevel || 'normal';
+    const cycleBlankLevel = () => {
+      const order = ['normal', 'high', 'raw'];
+      const cur = getBlankLevel();
+      saved.blankLevel = order[(order.indexOf(cur) + 1) % order.length];
+      persist();
+    };
+    const blankLevelLabel = () => {
+      const lv = getBlankLevel();
+      return lv === 'high' ? '빈칸: 많음' : lv === 'raw' ? '빈칸: 원본' : '빈칸: 기본';
+    };
     const formatDday = (s) => {
       if (!s) return '미설정';
       const [y, m, d] = s.split('-').map(Number);
@@ -518,6 +543,206 @@
       return out;
     };
     const stripBlanks = (txt) => String(txt ?? '').replace(/\{\{([\s\S]+?)\}\}/g, '$1');
+
+    // ==================== 자동 빈칸 생성 엔진 (화재안전기준 전용) ====================
+    const FIRE_TERMS_CORE = [
+      '주거용 주방자동소화장치','상업용 주방자동소화장치','캐비닛형자동소화장치','고체에어로졸자동소화장치',
+      '자동확산소화기','소형소화기','대형소화기','호스릴옥내소화전설비','옥내소화전설비','옥외소화전설비',
+      '간이스프링클러설비','화재조기진압용 스프링클러설비','스프링클러설비','물분무등소화설비','물분무소화설비',
+      '미분무소화설비','포소화설비','이산화탄소소화설비','할론소화설비','할로겐화합물','불활성기체',
+      '분말소화설비','자동화재탐지설비','시각경보장치','비상경보설비','비상방송설비','자동화재속보설비',
+      '누전경보기','가스누설경보기','피난구유도등','통로유도등','객석유도등','유도등','유도표지',
+      '휴대용비상조명등','비상조명등','상수도소화용수설비','소화수조','제연설비','연결송수관설비',
+      '연결살수설비','비상콘센트설비','무선통신보조설비','연소방지설비','임시소방시설',
+      '기동용수압개폐장치','내연기관의 기동과 연동','자동식 공기압축기','수직회전축펌프','가압송수장치',
+      '성능시험배관','동결방지조치','물올림장치','고정식 사다리','정격토출압력','정격토출량',
+      '자연낙차수두','마찰손실수두','오버플로우관','충압펌프','전용수조','겸용수조','옥상수조',
+      '고가수조','압력수조','가압수조','유효수량','순환배관','급수배관','흡수배관','수직배관',
+      '배수밸브','배수관','급수관','급기관','체절운전','압력챔버','감압장치','축전지설비',
+      '자가발전설비','비상전원수전설비','비상전원','전기저장장치','주펌프','예비펌프','전동기',
+      '내연기관','수위계','압력계','연성계','진공계','풋밸브','체크밸브','릴리프밸브',
+      '개폐표시형밸브','조명설비','맨홀','적색등','보호판','원격조작','스테인리스','청동',
+      '임펠러','펌프축','누설량','자연압','호스접결구',
+      '유수검지장치','일제개방밸브','알람밸브','건식밸브','준비작동식밸브','준비작동식','일제살수식',
+      '부압식','습식','건식','폐쇄형','개방형','조기반응형','표준반응형','측벽형','하향식','상향식',
+      '라지드롭형','화재조기진압용','압력배관용 탄소강관','배관용 탄소강관','배관용 스테인리스강관',
+      '덕타일 주철관','소방용 합성수지배관','신축배관','교차배관','가지배관','주배관','말단시험밸브',
+      '송수구','방수구','방수기구함','살수밀도','방수압력','방수량','보행거리','수평거리',
+      '능력단위','소화약제','가압가스','저장용기','선택밸브','기동용가스용기','방출표시등',
+      '음향경보장치','자동폐쇄장치','과압배출구','전역방출방식','국소방출방식','호스릴방식',
+      '포혼합장치','포방출구','고발포','저발포','수성막포','단백포','불화단백포','합성계면활성제포',
+      '이산화탄소','분말','할론',
+      '교차회로방식','차동식 스포트형','차동식 분포형','정온식 스포트형','정온식 감지선형',
+      '보상식 스포트형','광전식 스포트형','광전식 분리형','광전식 공기흡입형','이온화식',
+      '불꽃감지기','복합형감지기','아날로그방식','다신호방식','축적방식','비화재보','경계구역',
+      '발신기','중계기','수신기','지구음향장치','음향장치','비상벨','자동식사이렌','확성기',
+      '위치표시등','기동표시등','작동표시등','표시등','내화배선','내열배선','전용회로',
+      '감지부','탐지부','수신부','차단장치','분사헤드','방출구','열감지선','방호구역',
+      '방호대상물','방호체적','수동조작함','기동장치','제연경계벽','배출구','유입구','급기구',
+      '배출댐퍼','급기댐퍼','자동차압','과압조절형','차압','방연풍속','풍도','덕트','댐퍼',
+      '부속실','특별피난계단','비상용승강기','피난안전구역','내화구조','방화구획','준불연재료',
+      '불연재료','난연재료','방화문','방화셔터','지하층','무창층','밀폐된 거실','축광표지',
+      '누설동축케이블','분배기','분파기','혼합기','증폭기','무선기기 접속단자','비상콘센트',
+      '보호함','접지극','간이완강기','완강기','피난사다리','구조대','미끄럼대','피난교',
+      '공기안전매트','승강식피난기','하향식피난구용내림식사다리','방열복','공기호흡기','인공소생기',
+      '자동으로 정지되지 않도록','점검에 편리한 곳','견고하게 고정','상시 확인 및 점검',
+      '유효한 개구부','지하층만 있는 건축물','설치하지 않을 수 있다','유효설치범위','설계 매뉴얼',
+      '열기류 또는 습기','방출되기 전','동시에 폐쇄','화재 및 침수','높은 위치','낮은 위치',
+      '사이의 수량','표시온도','최고주위온도','공칭작동온도','부착높이','설치높이','이격거리',
+      '유효반경','유효범위','형식승인','성능인증','노즐선단'
+    ];
+    const FIRE_TERMS_EXTRA = [
+      '자동기동','수동기동','자동폐쇄','수동조작','원격제어','상시개방','상시폐쇄','상시충전',
+      '예비전원','상용전원','단독경보형감지기','화재감지기','연기감지기','열감지기','소화전함',
+      '감시제어반','동력제어반','제어반','유량계','체절압력','토출압력','토출량','최고위','최상층',
+      '개구부','통기구','환기장치','송풍기','배출기','방사시간','방출시간','지연장치','압력스위치',
+      '유수스위치','템퍼스위치','감압밸브','안전밸브','자동배수밸브','전자밸브','개폐밸브',
+      '스트레이너','흔들림방지버팀대','지진분리이음','지진분리장치','보온재','단열재','접지',
+      '무인변전소','발전실','변전실','전기실','통신기기실','전산실','보일러실','전용','겸용'
+    ];
+    const buildTermRe = (list) => {
+      const sorted = [...new Set(list)].sort((a, b) => b.length - a.length);
+      return new RegExp(`(^|[^가-힣\\uE000\\uE001])(${sorted.map(escRe).join('|')})`, 'g');
+    };
+    const RE_TERMS_NORMAL = buildTermRe(FIRE_TERMS_CORE);
+    const RE_TERMS_HIGH = buildTermRe([...FIRE_TERMS_CORE, ...FIRE_TERMS_EXTRA]);
+
+    const RE_FRACTION = /(^|[^\d.\uE000\uE001])(\d+\s*분의\s*\d+(?:\s*(?:이상|이하|이내|미만|초과))?|\d+\s*\/\s*\d+(?:\s*(?:이상|이하|이내|미만|초과))?)/g;
+    const RE_NUM_UNIT = /(^|[^\d.가-힣A-Za-z\uE000\uE001])((?:영하\s*)?\d+(?:,\d{3})*(?:\.\d+)?(?:\s*[~～]\s*\d+(?:,\d{3})*(?:\.\d+)?)?\s*(?:L\/min|ℓ\/min|L\/분|kg\/㎡|kg\/㎥|kg\/m²|kg\/m³|MPa|kPa|Pa|㎫|㎡|m²|m2|㎥|m³|m3|㎜|mm|㎝|cm|㎞|km|m(?![a-zA-Z])|L(?![a-zA-Z])|ℓ|kg|g(?![a-zA-Z])|℃|°C|%|㎾|kW|W(?![a-zA-Z])|kV|V(?![a-zA-Z])|mA|A(?![a-zA-Z])|㎐|Hz|㏈|dB|㏓|lx|lux|시간|분간|분|초|개월|일(?![반부정])|년|층|개소|개|대|단위|배|회로|회|명|인(?![증정])|가닥|급|종|류|도(?![로시]))(?:\s*(?:이상|이하|이내|미만|초과))?)/g;
+    const RE_TABLE_REF = /(^|[^가-힣\uE000\uE001])(표\s*\d+(?:\.\d+)*)/g;
+    const RE_QUOTED = /(["“])([^"”\uE000\uE001\r\n]{2,32})(["”])/g;
+
+    const STOP_WORDS = new Set([
+      '특정소방대상물','소방대상물','소방시설','화재안전기준','화재안전기술기준','소방용품',
+      '다음','각호','경우','경우에는','어느','하나','해당','따라','따른','기준','기준에',
+      '설치','하여야','한다','있다','없다','않는다','제외','포함','다만','이상','이하','이내','미만','초과',
+      '위하여','위한','대한','관한','통하여','의하여','있어서','때에는','부분','장소','건축물',
+      '설비','장치','기구','구조','방법','성능','사용','확인','점검','작동','유지','확보',
+      '적합','가능','필요','우려','지장','방지','표시','연결','공급','방출','감지','경보',
+      '피난','소화','설치된','설치하는','설치할','사용하는','사용할','계산하여','산출된','산정함에',
+      '아니한다','그렇지','아니하다','같다','말한다','따른다','본다','경우로',
+      '하나에','해당하는','있어서는','대하여는','관하여는','경우로서','각각의','모든','기타','이외','별도'
+    ]);
+    const TECH_SUFFIX_RE = /(?:장치|설비|배관|밸브|펌프|헤드|감지기|수조|계|등|관|함|판|구|실|벽|문|선|방식|조치|재료|구조|압력|유량|거리|온도|시간|면적|체적|용량|수량|성능|범위|위치|높이|재질|전원|회로|표지|인증|승인|매뉴얼|구획|통로|계단|방출|차단|제어|기동|연동|시험|충전|보호|감소|면제|겸용|전용)$/;
+
+    function enhanceBlanks(rawText, level = 'normal') {
+      const src = String(rawText ?? '');
+      if (!src || level === 'raw') return src;
+      const isHigh = level === 'high';
+      const tokens = [];
+      const isBlankTok = [];
+      const stash = (val, isBlank = false) => {
+        const idx = tokens.length;
+        tokens.push(val);
+        isBlankTok.push(isBlank);
+        return `\uE000${idx}\uE001`;
+      };
+
+      // 1) 기존 수동 {{...}} 빈칸 보존
+      let s = src.replace(/\{\{([\s\S]+?)\}\}/g, (m) => stash(m, true));
+
+      // 2) 빈칸으로 만들면 안 되는 영역 보호 (개정각주, 법령명, 날짜, 조항번호, 표준코드)
+      s = s.replace(/<[^>]+>/g, (m) => stash(m, false));
+      s = s.replace(/「[^」]+」/g, (m) => stash(m, false));
+      s = s.replace(RE_TABLE_REF, (_, pre, m) => pre + stash(`{{${m}}}`, true));
+      s = s.replace(/\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.?/g, (m) => stash(m, false));
+      s = s.replace(/\d{4}\s*년(?:\s*\d{1,2}\s*월(?:\s*\d{1,2}\s*일)?)?/g, (m) => stash(m, false));
+      s = s.replace(/제\s*\d+(?:-\d+)?\s*(?:조(?:의\d+)?|항|호|목)/g, (m) => stash(m, false));
+      s = s.replace(/(?:NFTC|NFPC)\s*\d+[A-Z]?/gi, (m) => stash(m, false));
+      s = s.replace(/\d+(?:\.\d+){2,}/g, (m) => stash(m, false));
+      s = s.replace(/(^|\n)([ \t]*(?:\d+(?:\.\d+)*\.?|\(\d+\)|\d+\)|[가-힣]\.|[①-⑮])[ \t]+)/g, (_, a, b) => a + stash(b, false));
+
+      const usedTerms = new Set();
+      const termRe = isHigh ? RE_TERMS_HIGH : RE_TERMS_NORMAL;
+
+      const lines = s.split('\n').map((line) => {
+        if (!line.trim()) return line;
+        let cur = line;
+        let blkCnt = 0;
+        cur.replace(/\uE000(\d+)\uE001/g, (_, n) => { if (isBlankTok[Number(n)]) blkCnt++; return ''; });
+
+        const visibleLen = cur.replace(/\uE000\d+\uE001/g, '   ').trim().length;
+        const budget = isHigh
+          ? Math.max(3, Math.min(14, Math.floor(visibleLen / 10)))
+          : Math.max(2, Math.min(8, Math.floor(visibleLen / 18)));
+
+        // Pass 1: 따옴표 표지, 분수, 숫자+단위(+이상/이하/이내/미만/초과)
+        cur = cur.replace(RE_QUOTED, (_, q1, inner, q2) => {
+          blkCnt++;
+          return q1 + stash(`{{${inner.trim()}}}`, true) + q2;
+        });
+        cur = cur.replace(RE_FRACTION, (_, pre, m) => {
+          blkCnt++;
+          return pre + stash(`{{${m.trim()}}}`, true);
+        });
+        cur = cur.replace(RE_NUM_UNIT, (_, pre, m) => {
+          blkCnt++;
+          return pre + stash(`{{${m.trim()}}}`, true);
+        });
+
+        // Pass 2: 소방시설관리사 핵심 용어 사전
+        if (blkCnt < budget) {
+          termRe.lastIndex = 0;
+          cur = cur.replace(termRe, (full, pre, term, offset, str) => {
+            if (blkCnt >= budget) return full;
+            if (usedTerms.has(term)) return full;
+            const after = str.slice(offset + full.length);
+            const beforeClean = str.slice(0, offset + pre.length).replace(/\uE000\d+\uE001/g, '').trim();
+            // 문장 맨 앞 주어(은/는/의)는 문제 힌트로 남겨둠
+            if (beforeClean.length < 4 && /^(?:은|는|의)(?:\s|$)/.test(after)) return full;
+            usedTerms.add(term);
+            blkCnt++;
+            return pre + stash(`{{${term}}}`, true);
+          });
+        }
+
+        // Pass 3: 여전히 빈칸이 부족한 문장 보강 (핵심 명사구 자동 추출)
+        const needFallback = (visibleLen >= 14 && blkCnt === 0) || (isHigh && visibleLen >= 22 && blkCnt < Math.min(budget, 3));
+        if (needFallback) {
+          const targetCnt = isHigh ? Math.min(budget, 3) : 1;
+          const cands = [];
+          const candRe = /(^|[^가-힣\uE000\uE001])([가-힣]{3,9})(을|를|으로|로|에|에서|이|가)(?=\s|$|[.,)])/g;
+          let cm;
+          while ((cm = candRe.exec(cur)) !== null) {
+            const word = cm[2];
+            if (STOP_WORDS.has(word) || usedTerms.has(word)) continue;
+            const start = cm.index + cm[1].length;
+            const beforeClean = cur.slice(0, start).replace(/\uE000\d+\uE001/g, '').trim();
+            if (beforeClean.length < 3 && (cm[3] === '이' || cm[3] === '가')) continue;
+            let score = word.length;
+            if (TECH_SUFFIX_RE.test(word)) score += 6;
+            if (cm[3] === '을' || cm[3] === '를' || cm[3] === '으로' || cm[3] === '로') score += 2;
+            cands.push({ word, start, end: start + word.length, score });
+          }
+          cands.sort((a, b) => b.score - a.score);
+          const picked = [];
+          for (const c of cands) {
+            if (blkCnt >= targetCnt) break;
+            if (usedTerms.has(c.word)) continue;
+            if (picked.some((p) => Math.abs(p.start - c.start) < 6)) continue;
+            picked.push(c);
+            usedTerms.add(c.word);
+            blkCnt++;
+          }
+          picked.sort((a, b) => b.start - a.start);
+          for (const p of picked) {
+            cur = cur.slice(0, p.start) + stash(`{{${p.word}}}`, true) + cur.slice(p.end);
+          }
+        }
+
+        return cur;
+      });
+
+      return lines.join('\n').replace(/\uE000(\d+)\uE001/g, (_, n) => tokens[Number(n)]);
+    }
+
+    const getStudyText = (it, forceLevel) => {
+      const lv = forceLevel || getBlankLevel();
+      if (lv === 'raw' || !it.text) return it.text || '';
+      if (!it._blanks) it._blanks = {};
+      if (it._blanks[lv] === undefined) it._blanks[lv] = enhanceBlanks(it.text, lv);
+      return it._blanks[lv];
+    };
     const getTerms = (q) => String(q ?? '').trim().split(/\s+/).filter(Boolean);
     const hlHtml = (txt, terms) => {
       const safe = esc(txt);
@@ -707,14 +932,23 @@
     const renderBody = (it, reveal, terms = []) => {
       if (!it.text) return '';
       if (terms.length) return hlHtml(stripBlanks(it.text), terms);
-      return parseBlanks(it.text).map((seg) => {
+      return parseBlanks(getStudyText(it)).map((seg) => {
         if (seg.t === 'txt') return esc(seg.v);
         if (reveal) return `<span class="ans-hl">${esc(seg.a)}</span>`;
-        if (ui.inputMode) return `<input class="blank-inp" type="text" data-ans="${esc(seg.a)}" placeholder="입력" autocomplete="off">`;
+        if (ui.inputMode) {
+          const w = Math.min(180, Math.max(72, seg.a.length * 14 + 22));
+          return `<input class="blank-inp" style="width:${w}px" type="text" data-ans="${esc(seg.a)}" placeholder="입력" autocomplete="off">`;
+        }
         const k = `${it.uid}:${seg.i}`, open = ui.allOpen || ui.opened.has(k);
         return `<button type="button" class="blank${open ? ' open' : ''}" data-bk="${esc(k)}">${esc(seg.a)}</button>`;
       }).join('');
     };
+    const renderBlankBar = (includeUnmem = true) => `<div class="action-bar"><div class="toolbar">
+      <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 정답 보기'}</button>
+      <button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button>
+      <button type="button" class="tool-btn${getBlankLevel() !== 'raw' ? ' active' : ''}" data-blevel>${blankLevelLabel()}</button>
+      ${includeUnmem ? `<button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button>` : ''}
+    </div></div>`;
     const renderImgs = (it) => !it.images.length ? '' : `<div class="card-imgs">${it.images.map((src) =>
       `<button type="button" class="img-btn" data-img="${esc(src)}" data-cap="${esc(it.title)}"><img src="${esc(src)}" alt="${esc(it.title)}" loading="lazy"></button>`
     ).join('')}</div>`;
@@ -758,14 +992,17 @@
 
     function makeFlashQuestion(it) {
       const rawTitle = String(it.title || '').trim();
-      const rawText = String(it.text || '').trim();
-      const blankCount = (rawText.match(/\{\{[\s\S]+?\}\}/g) || []).length;
+      const studyText = getStudyText(it);
+      const qSourceText = getStudyText(it, 'normal');
+      const blankCount = (studyText.match(/\{\{[\s\S]+?\}\}/g) || []).length;
       const isTruncated = rawTitle.endsWith('…') || rawTitle.endsWith('...');
 
+      // 직접 작성한 짧은 정상 제목(또는 question 필드)은 그대로 사용
       if (!isTruncated) {
         return { tag: '', q: rawTitle, blankCount };
       }
 
+      // 1) 섹션명과 조항번호 추출
       let secName = '', tag = '';
       const secMatch = rawTitle.match(/^\[([^\]]+)\]\s*/);
       if (secMatch) {
@@ -773,7 +1010,7 @@
         secName = secMatch[1].replace(/^\d+(?:\.\d+)*\.?\s*/, '').trim();
       }
 
-      const firstLine = (rawText.split(/\r?\n/).find((l) => l.trim()) || '').trim();
+      const firstLine = (qSourceText.split(/\r?\n/).find((l) => l.trim()) || '').trim();
       const numMatch = firstLine.match(/^(\d+(?:\.\d+)*\.?)\s+/);
       let line = firstLine;
       if (numMatch) {
@@ -781,6 +1018,7 @@
         line = firstLine.slice(numMatch[0].length).trim();
       }
 
+      // 2) 각주(<개정...>), 괄호(...), 정답({{...}}) 제거해 스포일러 없는 뼈대만 남김
       const fullNoTag = line.replace(/<[^>]*>/g, ' ');
       let skeleton = stripParens(fullNoTag)
         .replace(/\{\{[\s\S]+?\}\}(?:에\s*따라|에\s*따른|의\s*기준에|의|을|를|이|가|은|는|에서|에|로|으로|와|과)?/g, ' ')
@@ -789,6 +1027,7 @@
         .replace(/\s+/g, ' ')
         .trim();
 
+      // 3) 핵심 주어/주제어 추출 (문장 앞쪽 주제 조사 앞까지)
       let subject = '';
       const stopPatterns = [
         /^(.{2,34}?)(?:에\s*있어서는|에\s*대하여는|에\s*관하여는|의\s*경우에는|의\s*경우|에\s*따른\s*경우)/,
@@ -805,18 +1044,21 @@
       }
 
       if (!subject) {
+        // 조사 패턴에 안 걸리면 서술어/상투어 제거 후 앞 핵심구절 사용
         subject = skeleton
           .replace(/(?:다음\s*각\s*호(?:의)?\s*(?:기준에\s*따라|에\s*따라|어느\s*하나)?.*)$/, '')
           .replace(/(?:기준에\s*따라|기준에\s*따를\s*것|하여야\s*한다\.?|할\s*것\.?|한다\.?|말한다\.?|따른다\.?)$/, '')
           .trim();
       }
 
+      // 앞뒤 불필요한 조사·상투어 정리
       subject = subject
         .replace(/^(?:당해\s*)?특정소방대상물의\s+(?:각\s*부분으로부터\s*)?/, '')
         .replace(/^(?:이\s*기준에서|다만,?\s*|이\s*경우\s*|또한,?\s*)/, '')
         .replace(/(?:은|는|이|가|을|를|에|에서|의|로|으로|와|과|및|,|:|\.)+$/, '')
         .trim();
 
+      // 너무 길면 자연스러운 어절 경계(최대 32자)에서 정리
       if (subject.length > 34) {
         const words = subject.split(/\s+/);
         let acc = '';
@@ -827,10 +1069,12 @@
         subject = acc.replace(/(?:은|는|이|가|을|를|에|의|및|,)$/, '').trim();
       }
 
+      // 핵심어가 비었거나 너무 짧으면 섹션명 활용
       if (subject.length < 2) {
         subject = secName || '해당 조항';
       }
 
+      // 4) 원문 맥락에 맞는 자연스러운 질문 꼬리말 결합 (정답 노출 없음)
       const plainLine = stripBlanks(fullNoTag);
       let suffix = '기준은?';
       if (/추가(?:하여)?\s*(?:설치|비치)/.test(plainLine) && !subject.includes('추가')) suffix = '추가 설치 기준은?';
@@ -1081,11 +1325,7 @@
         const list = ui.onlyUnmem ? t.items.filter((x) => !isMem(x.uid)) : t.items;
         let body = '';
         if (ui.topicTab === 'blank') {
-          body = `<div class="action-bar"><div class="toolbar">
-            <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 정답 보기'}</button>
-            <button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button>
-            <button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button>
-          </div></div><div class="card-list">${list.length ? list.map((x) => renderCard(x)).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div>`;
+          body = `${renderBlankBar(true)}<div class="card-list">${list.length ? list.map((x) => renderCard(x)).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div>`;
         } else if (ui.topicTab === 'flashcard') {
           body = `<div class="toolbar"><button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button></div>${renderFlash(list, false)}`;
         } else {
@@ -1100,11 +1340,7 @@
       } else if (view === 'blank') {
         const list = getFiltered();
         appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">빈칸 넣기</h1><div class="sub-count">${list.length}개 조항</div></div>${filterChips()}
-          <div class="action-bar"><div class="toolbar">
-            <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 정답 보기'}</button>
-            <button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button>
-            <button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button>
-          </div></div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: ui.filterTopic === 'all' })).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div></div>`;
+          ${renderBlankBar(true)}<div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: ui.filterTopic === 'all' })).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div></div>`;
       } else if (view === 'flashcard') {
         const list = getFiltered();
         appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">플래시 카드</h1><div class="sub-count">${list.length}개 카드</div></div>${filterChips()}
@@ -1116,7 +1352,7 @@
             <button type="button" class="tab-btn${ui.masterTab === 'blank' ? ' active' : ''}" data-mtab="blank">✏️ 빈칸 넣기</button>
             <button type="button" class="tab-btn${ui.masterTab === 'flashcard' ? ' active' : ''}" data-mtab="flashcard">🗂️ 플래시 카드</button>
           </div>
-          ${ui.masterTab === 'blank' ? `<div class="action-bar"><div class="toolbar"><button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 정답 보기'}</button><button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button></div></div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true })).join('') : '<div class="empty">등록된 마스터 카드가 없습니다.</div>'}</div>` : renderFlash(list, true)}</div>`;
+          ${ui.masterTab === 'blank' ? `${renderBlankBar(false)}<div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true })).join('') : '<div class="empty">등록된 마스터 카드가 없습니다.</div>'}</div>` : renderFlash(list, true)}</div>`;
       } else if (view === 'memorized') {
         const m = data.allItems.filter((x) => isMem(x.uid)), u = data.allItems.filter((x) => !isMem(x.uid));
         const list = ui.memTab === 'memorized' ? m : u;
@@ -1124,7 +1360,7 @@
           <div class="tab-row">
             <button type="button" class="tab-btn${ui.memTab === 'memorized' ? ' active' : ''}" data-memtab="memorized">암기 완료 (${m.length})</button>
             <button type="button" class="tab-btn${ui.memTab === 'unmemorized' ? ' active' : ''}" data-memtab="unmemorized">미암기 (${u.length})</button>
-          </div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true })).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div></div>`;
+          </div>${renderBlankBar(false)}<div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true })).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div></div>`;
       } else if (view === 'tables') {
         const list = data.allItems.filter((x) => x.images.length && (ui.filterTopic === 'all' || x.topicId === ui.filterTopic));
         appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">표 이미지</h1><div class="sub-count">${list.length}개</div></div>${filterChips()}
@@ -1214,6 +1450,7 @@
       if (c('[data-ft]')) { ui.filterTopic = c('[data-ft]').dataset.ft; ui.flashIdx = 0; ui.flashFlip = false; ui.flashOrder = null; return render(); }
       if (c('[data-allopen]')) { ui.allOpen = !ui.allOpen; if (!ui.allOpen) ui.opened.clear(); return render(); }
       if (c('[data-inpmode]')) { ui.inputMode = !ui.inputMode; return render(); }
+      if (c('[data-blevel]')) { cycleBlankLevel(); ui.opened.clear(); return render(); }
       if (c('[data-unmem]')) { ui.onlyUnmem = !ui.onlyUnmem; ui.flashIdx = 0; ui.flashFlip = false; return render(); }
       if (c('[data-bk]')) { const el = c('[data-bk]'), k = el.dataset.bk; el.classList.toggle('open') ? ui.opened.add(k) : ui.opened.delete(k); return; }
       if (c('[data-img]')) { e.stopPropagation(); const b = c('[data-img]'); return openOv({ type: 'img', src: b.dataset.img, cap: b.dataset.cap }); }
