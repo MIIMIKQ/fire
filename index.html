@@ -179,7 +179,7 @@
     .search-row { display: flex; gap: 8px; }
     .search-inp {
       flex: 1; height: 44px; padding: 0 13px; border-radius: 8px;
-      background: var(--surface); border: 1px solid var(--border2); font-size: 15px; outline: none;
+      background: var(--surface); border: 1px solid var(--border2); font-size: 16px; outline: none;
     }
     .search-inp:focus { border-color: var(--sky); }
     .search-clr { padding: 0 12px; height: 44px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; color: var(--sub); }
@@ -201,7 +201,7 @@
     .modal-box { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border2); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
     .modal-title { margin: 0; font-size: 16px; font-weight: 800; }
     .f-lbl { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
-    .f-inp { width: 100%; height: 40px; padding: 0 11px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border2); font-size: 14px; outline: none; }
+    .f-inp { width: 100%; height: 42px; padding: 0 11px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border2); font-size: 16px; outline: none; }
     .u-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .u-pill { padding: 6px 10px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); font-size: 13px; color: var(--sub); }
     .u-pill.active { background: var(--green-soft); border-color: var(--green); color: #6ee7b7; }
@@ -241,7 +241,7 @@
       };
     };
     let saved = loadState();
-    const persist = () => localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+    const persist = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch {} };
     const userObj = () => {
       if (!saved.users[saved.currentUserId]) saved.users[saved.currentUserId] = { memorized: {}, master: {} };
       return saved.users[saved.currentUserId];
@@ -399,10 +399,17 @@
     }
     function openOv(ov) {
       ui.overlay = ov;
-      history.pushState({ view: ui.route.view, params: ui.route.params, overlay: ov }, '', `#${ui.route.view}`);
+      history.pushState({ view: ui.route.view, params: ui.route.params, overlay: ov }, '', `#${ui.route.view}--${ov.type}`);
       renderOverlay();
     }
-    const closeOv = () => { if (ui.overlay) history.back(); };
+    function closeOv() {
+      const hadOverlay = Boolean(ui.overlay);
+      ui.overlay = null;
+      renderOverlay();
+      if (hadOverlay && history.state && history.state.overlay) {
+        history.back();
+      }
+    }
     addEventListener('popstate', (e) => {
       const s = e.state || { view: 'home', params: {}, overlay: null };
       const same = s.view === ui.route.view && JSON.stringify(s.params || {}) === JSON.stringify(ui.route.params || {});
@@ -657,15 +664,15 @@
       const ov = ui.overlay;
       if (!ov) { modalEl.innerHTML = ''; return; }
       if (ov.type === 'exam') {
-        modalEl.innerHTML = `<div class="modal-bg" data-close><div class="modal-box" data-stop><h2 class="modal-title">시험일 설정</h2>
-          <div><label class="f-lbl">1차 시험일</label><input id="e1" class="f-inp" type="date" value="${esc(saved.examDates.first)}"></div>
-          <div><label class="f-lbl">2차 시험일</label><input id="e2" class="f-inp" type="date" value="${esc(saved.examDates.second)}"></div>
-          <div class="m-acts"><button type="button" class="btn-no" data-close>취소</button><button type="button" class="btn-ok" data-save-exam>저장</button></div></div></div>`;
+        modalEl.innerHTML = `<div class="modal-bg" data-close><form id="exam-form" class="modal-box" data-stop><h2 class="modal-title">시험일 설정</h2>
+          <div><label class="f-lbl" for="e1">1차 시험일</label><input id="e1" class="f-inp" type="date" value="${esc(saved.examDates.first)}"></div>
+          <div><label class="f-lbl" for="e2">2차 시험일</label><input id="e2" class="f-inp" type="date" value="${esc(saved.examDates.second)}"></div>
+          <div class="m-acts"><button type="button" class="btn-no" data-close>취소</button><button type="submit" class="btn-ok">저장</button></div></form></div>`;
       } else if (ov.type === 'user') {
-        modalEl.innerHTML = `<div class="modal-bg" data-close><div class="modal-box" data-stop><h2 class="modal-title">개인 아이디</h2>
+        modalEl.innerHTML = `<div class="modal-bg" data-close><form id="user-form" class="modal-box" data-stop><h2 class="modal-title">개인 아이디</h2>
           <div class="u-list">${Object.keys(saved.users).map((id) => `<button type="button" class="u-pill${id === saved.currentUserId ? ' active' : ''}" data-uid="${esc(id)}">${esc(id)}</button>`).join('')}</div>
-          <div><label class="f-lbl">새 아이디 입력</label><input id="new-uid" class="f-inp" type="text" placeholder="아이디 입력" autocomplete="off"></div>
-          <div class="m-acts"><button type="button" class="btn-no" data-close>닫기</button><button type="button" class="btn-ok" data-add-uid>전환</button></div></div></div>`;
+          <div><label class="f-lbl" for="new-uid">새 아이디 입력</label><input id="new-uid" class="f-inp" type="text" placeholder="새 아이디 입력" autocomplete="off" enterkeyhint="done"></div>
+          <div class="m-acts"><button type="button" class="btn-no" data-close>닫기</button><button type="submit" class="btn-ok" data-add-uid>생성 / 전환</button></div></form></div>`;
       } else if (ov.type === 'reset') {
         modalEl.innerHTML = `<div class="modal-bg" data-close><div class="modal-box" data-stop><h2 class="modal-title">${esc(saved.currentUserId)} 암기 기록 초기화</h2>
           <div class="m-acts"><button type="button" class="btn-no" data-close>취소</button><button type="button" class="btn-del" data-do-reset>초기화</button></div></div></div>`;
@@ -739,12 +746,32 @@
       }
     }, { passive: true });
 
+    function applyNewUser() {
+      const inp = document.getElementById('new-uid');
+      if (inp) inp.blur();
+      const v = inp ? inp.value.trim() : '';
+      if (!v) { if (inp) inp.focus(); return; }
+      switchUser(v);
+      closeOv();
+      render();
+    }
+
+    modalEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (e.target.id === 'user-form') {
+        applyNewUser();
+      } else if (e.target.id === 'exam-form') {
+        saved.examDates = { first: document.getElementById('e1').value, second: document.getElementById('e2').value };
+        persist();
+        closeOv();
+        render();
+      }
+    });
+
     modalEl.addEventListener('click', (e) => {
       const t = e.target, c = (s) => t.closest(s);
       if (c('[data-zoom]')) { e.stopPropagation(); const im = c('[data-zoom]'); const z = im.dataset.z === '1'; im.dataset.z = z ? '0' : '1'; im.style.transform = z ? 'scale(1)' : 'scale(1.85)'; return; }
-      if (c('[data-save-exam]')) { saved.examDates = { first: document.getElementById('e1').value, second: document.getElementById('e2').value }; persist(); closeOv(); render(); return; }
       if (c('[data-uid]')) { switchUser(c('[data-uid]').dataset.uid); closeOv(); render(); return; }
-      if (c('[data-add-uid]')) { const v = document.getElementById('new-uid')?.value.trim(); if (v) switchUser(v); closeOv(); render(); return; }
       if (c('[data-do-reset]')) { resetUser(); closeOv(); render(); return; }
       if (c('[data-stop]') && !c('[data-close]')) return;
       if (c('[data-close]')) closeOv();
