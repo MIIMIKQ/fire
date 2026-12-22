@@ -172,12 +172,13 @@
     .flash-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sub); }
     .flash-box {
       min-height: 270px; background: var(--surface); border: 1px solid var(--border2); border-radius: 14px;
-      padding: 20px 16px; display: flex; flex-direction: column; justify-content: center; gap: 14px; cursor: pointer;
+      padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 14px; cursor: pointer;
     }
-    .flash-box.flip { border-color: var(--accent); background: #141c29; }
+    .flash-box.flip { border-color: var(--accent); background: #141c29; align-items: stretch; text-align: left; }
     .flash-badge { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface2); color: var(--sub); }
     .flash-box.flip .flash-badge { background: var(--accent-soft); color: var(--accent); }
-    .flash-title { font-size: 18px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+    .flash-title { font-size: 20px; font-weight: 800; line-height: 1.5; word-break: keep-all; }
+    .flash-box.flip .flash-title { font-size: 16px; color: var(--sky); }
     .flash-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .flash-nav button { height: 44px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 14px; font-weight: 700; }
     .flash-nav button:disabled { opacity: .35; }
@@ -495,14 +496,13 @@
       if (!list.length) return '<div class="empty">표시할 카드가 없습니다.</div>';
       ui.flashIdx = Math.max(0, Math.min(ui.flashIdx, list.length - 1));
       const it = list[ui.flashIdx], m = isMem(it.uid), s = isMas(it.uid);
-      const masked = it.text ? parseBlanks(it.text).map((g) => g.t === 'txt' ? esc(g.v) : '<span class="blank">빈칸</span>').join('') : '';
       return `<div class="flash-wrap">
         <div class="flash-top"><span>${ui.flashIdx + 1} / ${list.length}</span><button type="button" class="tool-btn" data-shuf>섞기</button></div>
         <div class="flash-box${ui.flashFlip ? ' flip' : ''}" id="fbox" data-flip>
           <span class="flash-badge">${ui.flashFlip ? '정답' : '문제'}</span>
           ${showTag ? `<div class="card-tag">${esc(it.topicTitle)}</div>` : ''}
           <div class="flash-title">${esc(it.title)}</div>
-          ${ui.flashFlip ? `${it.text ? `<div class="card-body">${renderBody(it, true)}</div>` : ''}${renderImgs(it)}` : (masked ? `<div class="card-body">${masked}</div>` : '')}
+          ${ui.flashFlip ? `${it.text ? `<div class="card-body">${renderBody(it, true)}</div>` : ''}${renderImgs(it)}` : ''}
         </div>
         <div class="card-acts">
           <button type="button" class="act-btn${m ? ' mem-on' : ''}" data-mem="${esc(it.uid)}">${m ? '✓ 암기완료' : '암기완료'}</button>
