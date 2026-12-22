@@ -244,13 +244,19 @@
     }
     .tab-btn.active { background: #334155; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 
-    .chip-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-    .chip-scroll::-webkit-scrollbar { display: none; }
-    .chip {
-      padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--border);
-      font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; flex-shrink: 0;
+    .topic-select-wrap { position: relative; width: 100%; }
+    .topic-select {
+      width: 100%; height: 44px; padding: 0 38px 0 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border2); color: #fff;
+      font-size: 14px; font-weight: 700; appearance: none; -webkit-appearance: none;
+      outline: none; cursor: pointer; color-scheme: dark;
     }
-    .chip.active { background: rgba(244,63,94,.16); border-color: rgba(244,63,94,.5); color: #fda4af; }
+    .topic-select:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(244,63,94,.16); }
+    .topic-select option { background: #111827; color: #f1f5f9; }
+    .topic-select-arrow {
+      position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+      pointer-events: none; color: var(--sub); display: flex;
+    }
 
     .action-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
@@ -724,9 +730,14 @@
           <button type="button" class="act-btn${s ? ' mas-on' : ''}" data-mas="${esc(it.uid)}">${s ? '★ 마스터 카드' : '☆ 마스터 카드'}</button>
         </div></article>`;
     };
-    const filterChips = () => `<div class="chip-scroll">
-      <button type="button" class="chip${ui.filterTopic === 'all' ? ' active' : ''}" data-ft="all">전체</button>
-      ${data.topics.map((t) => `<button type="button" class="chip${ui.filterTopic === t.id ? ' active' : ''}" data-ft="${esc(t.id)}">${esc(t.title)}</button>`).join('')}
+    const filterChips = () => `<div class="topic-select-wrap">
+      <select class="topic-select" data-ft-select aria-label="주제 선택">
+        <option value="all"${ui.filterTopic === 'all' ? ' selected' : ''}>전체 주제 (${data.topics.length}과목)</option>
+        ${data.topics.map((t, i) => `<option value="${esc(t.id)}"${ui.filterTopic === t.id ? ' selected' : ''}>${i + 1}. ${esc(t.title)} (${t.items.length})</option>`).join('')}
+      </select>
+      <span class="topic-select-arrow">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </span>
     </div>`;
     const getFiltered = () => data.allItems.filter((it) => (ui.filterTopic === 'all' || it.topicId === ui.filterTopic) && (!ui.onlyUnmem || !isMem(it.uid)));
     const getOrdered = (list) => {
@@ -736,6 +747,20 @@
       list.forEach((x) => { if (!arr.includes(x)) arr.push(x); });
       return arr;
     };
+
+    function extractFirstSentence(str) {
+      let depth = 0;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === '(' || ch === '（') depth++;
+        else if ((ch === ')' || ch === '）') && depth > 0) depth--;
+        else if (depth === 0 && ch === '.') {
+          const next = str[i + 1];
+          if (!next || /\s/.test(next)) return str.slice(0, i + 1).trim();
+        }
+      }
+      return str.trim();
+    }
 
     function makeFlashQuestion(it) {
       const rawTitle = String(it.title || '').trim();
@@ -747,31 +772,29 @@
       const secMatch = rawTitle.match(/^(\[[^\]]+\])\s*/);
       if (secMatch) tag = secMatch[1];
 
-      const cleanText = rawText.replace(/\r?\n+/g, ' ').trim();
-      const numMatch = cleanText.match(/^(\d+(?:\.\d+)*\.?)\s+/);
-      let body = cleanText;
+      const firstLine = (rawText.split(/\r?\n/).find((l) => l.trim()) || '').trim();
+      const numMatch = firstLine.match(/^(\d+(?:\.\d+)*\.?)\s+/);
+      let body = firstLine;
       if (numMatch) {
         tag = tag ? `${tag} ${numMatch[1]}` : numMatch[1];
-        body = cleanText.slice(numMatch[0].length).trim();
+        body = firstLine.slice(numMatch[0].length).trim();
       }
       if (!body) return { tag, q: rawTitle.replace(/[…]+$|\.\.\.$/, '').trim() };
 
-      const pickFirstSentence = (str) => {
-        const m = str.match(/^.+?[.?!](?=\s|$)/);
-        return m ? m[0].trim() : str.trim();
-      };
       const firstBlankPos = body.indexOf('{{');
       if (firstBlankPos !== -1) {
         const beforeBlank = body.slice(0, firstBlankPos).trim();
-        if (beforeBlank.length >= 10) {
-          const firstSent = pickFirstSentence(beforeBlank);
+        const openParens = (beforeBlank.match(/[(\（]/g) || []).length;
+        const closeParens = (beforeBlank.match(/[)\）]/g) || []).length;
+        if (beforeBlank.length >= 10 && openParens === closeParens) {
+          const firstSent = extractFirstSentence(beforeBlank);
           const qText = firstSent.length >= 10 ? firstSent : beforeBlank;
           return { tag, q: qText.replace(/[:,\s]+$/, '') + ' ?' };
         }
-        const masked = body.replace(/\{\{[\s\S]+?\}\}/g, '( ? )');
-        return { tag, q: pickFirstSentence(masked) };
+        const masked = body.replace(/\{\{[\s\S]+?\}\}/g, '____');
+        return { tag, q: extractFirstSentence(masked) };
       }
-      return { tag, q: pickFirstSentence(body) };
+      return { tag, q: extractFirstSentence(body) };
     }
 
     const renderFlash = (raw, showTag) => {
@@ -1113,6 +1136,16 @@
       if (ui.route.view === 'master') return data.allItems.filter((x) => isMas(x.uid)).length;
       return getFiltered().length;
     };
+
+    appEl.addEventListener('change', (e) => {
+      if (e.target.matches('[data-ft-select]')) {
+        ui.filterTopic = e.target.value;
+        ui.flashIdx = 0;
+        ui.flashFlip = false;
+        ui.flashOrder = null;
+        render();
+      }
+    });
 
     appEl.addEventListener('submit', (e) => {
       if (e.target.id === 'home-search-form') {
