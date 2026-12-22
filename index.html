@@ -3,229 +3,445 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0e14" />
+  <meta name="theme-color" content="#0b1120" />
   <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="화재안전기준" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./images/icon-192.png" />
   <link rel="apple-touch-icon" href="./images/icon-192.png" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <title>소방시설관리사 화재안전기준</title>
   <style>
     :root {
-      --bg: #0a0e14;
-      --surface: #121822;
-      --surface2: #182130;
-      --hover: #1e293b;
-      --border: #243044;
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #161f33;
+      --border: #1e293b;
       --border2: #334155;
       --text: #f1f5f9;
       --sub: #94a3b8;
       --muted: #64748b;
-      --accent: #f97316;
-      --accent-soft: rgba(249,115,22,.14);
+      --rose: #f43f5e;
+      --rose-light: #fda4af;
+      --orange: #f97316;
       --sky: #38bdf8;
-      --sky-soft: rgba(56,189,248,.14);
-      --green: #10b981;
-      --green-soft: rgba(16,185,129,.15);
-      --gold: #eab308;
-      --gold-soft: rgba(234,179,8,.15);
-      --red: #ef4444;
-      --red-soft: rgba(239,68,68,.14);
+      --emerald: #10b981;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
+      --indigo: #818cf8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       font-size: 15px; line-height: 1.5; min-height: 100dvh; overscroll-behavior-y: contain;
     }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100,116,139,.4); border-radius: 999px; }
+
     .ptr {
       height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
       font-size: 13px; font-weight: 700; color: var(--sub); transition: height .18s ease;
     }
     .ptr.pulling { transition: none; }
-    .ptr.ready { color: var(--accent); }
-    button, input { font-family: inherit; color: inherit; }
-    button { cursor: pointer; border: none; background: none; padding: 0; }
-    .app { max-width: 680px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); }
+    .ptr.ready { color: var(--rose); }
 
-    .app-title { margin: 0 0 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-    .exam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .exam-chip {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; text-align: left;
-    }
-    .exam-chip:active { background: var(--hover); }
-    .exam-label { display: block; font-size: 11px; color: var(--sub); line-height: 1.2; }
-    .exam-date { display: block; font-size: 12px; font-weight: 600; margin-top: 2px; }
-    .exam-dday {
-      font-size: 12px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
-      padding: 3px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
-    }
-    .user-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px;
-    }
-    .user-btn { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; text-align: left; }
-    .user-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
-    .user-label { font-size: 12px; color: var(--sub); }
-    .user-val { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .reset-btn {
-      font-size: 12px; font-weight: 600; color: var(--red); background: var(--red-soft);
-      border: 1px solid rgba(239,68,68,.28); border-radius: 6px; padding: 4px 10px; flex-shrink: 0;
+    .app {
+      max-width: 780px; margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
     }
 
-    .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .method-btn {
-      display: flex; align-items: center; justify-content: center; gap: 7px; height: 46px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-weight: 700;
+    .home-header {
+      display: flex; flex-direction: column; gap: 10px;
+      padding-bottom: 14px; margin-bottom: 14px;
+      border-bottom: 1px solid rgba(30,41,59,.85);
     }
-    .method-btn:active { background: var(--hover); border-color: var(--accent); }
-    .dot { width: 7px; height: 7px; border-radius: 50%; }
-    .dot.b { background: var(--sky); } .dot.f { background: var(--accent); }
-    .dot.r { background: var(--green); } .dot.s { background: var(--gold); }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #f43f5e, #f97316);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+      box-shadow: 0 8px 20px rgba(244,63,94,.28);
+    }
+    .brand-title {
+      margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.025em; color: #fff; line-height: 1.3;
+    }
+    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      transition: background .15s, border-color .15s;
+    }
+    .pill-user {
+      background: rgba(30,27,75,.72); color: #c7d2fe; border: 1px solid rgba(67,56,202,.65);
+    }
+    .pill-user:active { background: rgba(49,46,129,.85); }
+    .pill-exam-btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    }
+    .pill-exam-btn:active { background: #334155; }
+    .dday-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .dday-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .dday-1 { background: rgba(23,37,84,.65); color: #93c5fd; border: 1px solid rgba(30,64,175,.7); }
+    .dday-2 { background: rgba(76,5,25,.65); color: #fda4af; border: 1px solid rgba(159,18,57,.7); }
+    .dday-val { font-weight: 800; }
 
-    .progress-strip {
-      display: grid; grid-template-columns: repeat(3, 1fr); height: 44px; margin-bottom: 10px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    .progress-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.22);
+      display: flex; flex-direction: column; gap: 9px;
     }
-    .progress-cell {
-      display: flex; align-items: center; justify-content: center; gap: 5px; height: 100%; padding: 0 6px;
-      border-right: 1px solid var(--border); white-space: nowrap;
+    .prog-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .prog-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .prog-icon {
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      background: rgba(244,63,94,.14); border: 1px solid rgba(244,63,94,.3);
+      display: flex; align-items: center; justify-content: center; color: #fb7185;
     }
-    .progress-cell:last-child { border-right: none; }
-    .progress-cell:active { background: var(--hover); }
-    .p-lbl { font-size: 12px; color: var(--sub); font-weight: 600; }
-    .p-val { font-size: 13px; font-weight: 800; }
-    .p-val.mem { color: var(--green); } .p-val.mas { color: var(--gold); } .p-val.img { color: var(--sky); }
+    .prog-title { margin: 0; font-size: 13px; font-weight: 800; color: #fff; }
+    .prog-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .prog-pct { font-size: 17px; font-weight: 900; color: #fb7185; }
+    .prog-reset {
+      padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+    }
+    .prog-reset:active { background: #334155; }
+    .prog-track { width: 100%; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb923c); border-radius: 999px; transition: width .35s ease; }
+    .prog-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--bg); border: 1px solid rgba(30,41,59,.9); border-radius: 12px;
+      overflow: hidden;
+    }
+    .prog-cell {
+      padding: 7px 6px; text-align: center; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      transition: background .15s;
+    }
+    .prog-cell:last-child { border-right: none; }
+    .prog-cell:active { background: rgba(30,41,59,.6); }
+    .prog-cell-lbl { font-size: 10px; font-weight: 600; color: var(--sub); line-height: 1.2; }
+    .prog-cell-val { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; }
 
-    .topic-list { display: flex; flex-direction: column; gap: 8px; }
-    .topic-row {
-      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      min-height: 52px; padding: 13px 14px; width: 100%; text-align: left; overflow: hidden;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    .mode-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .mode-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 4px; border-radius: 13px; background: var(--card); border: 1px solid var(--border);
     }
-    .topic-row:active { background: var(--hover); }
-    .topic-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .topic-num {
-      font-size: 12px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
-      min-width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    .mode-tab {
+      height: 38px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--sub);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: background .15s, color .15s; white-space: nowrap;
     }
-    .topic-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .topic-cnt { font-size: 12px; font-weight: 700; color: var(--sub); flex-shrink: 0; }
-    .topic-cnt.done { color: var(--green); }
-    .topic-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--green); }
+    .mode-tab.primary { background: #334155; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+    .mode-tab:active { background: #1e293b; color: #fff; }
+    .quick-search-row { display: flex; gap: 8px; }
+    .quick-search-wrap { position: relative; flex: 1; min-width: 0; }
+    .quick-search-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--sub); pointer-events: none; display: flex;
+    }
+    .quick-search-inp {
+      width: 100%; height: 42px; padding: 0 12px 0 36px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border2); color: var(--text);
+      font-size: 16px; outline: none;
+    }
+    .quick-search-inp::placeholder { color: var(--muted); font-size: 13px; }
+    .quick-search-inp:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(244,63,94,.16); }
+    .table-only-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 0 13px; height: 42px;
+      border-radius: 12px; background: var(--card); border: 1px solid var(--border2);
+      font-size: 12.5px; font-weight: 700; color: #cbd5e1; white-space: nowrap; flex-shrink: 0;
+    }
+    .table-only-btn:active { border-color: var(--rose); color: #fff; }
 
-    .sub-page { display: flex; flex-direction: column; gap: 12px; }
-    .sub-title { margin: 0; font-size: 18px; font-weight: 800; word-break: keep-all; }
-    .sub-count { font-size: 12px; color: var(--sub); margin-top: 3px; }
-    .tab-row { display: flex; gap: 6px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
+    }
+    .sec-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .sec-icon { color: #fb7185; display: flex; }
+    .sec-title { margin: 0; font-size: 16px; font-weight: 800; color: #fff; }
+    .sec-all-btn {
+      padding: 6px 13px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      background: #e11d48; color: #fff; border: 1px solid #f43f5e;
+    }
+    .sec-all-btn:active { background: #be123c; }
+
+    .topic-grid {
+      display: grid; grid-template-columns: 1fr; gap: 11px;
+    }
+    @media (min-width: 620px) {
+      .topic-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .topic-card {
+      width: 100%; text-align: left;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px 16px; display: flex; flex-direction: column; gap: 10px;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .topic-card:active { transform: scale(.99); background: var(--card2); border-color: var(--border2); }
+    .tc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tc-badge {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 7px;
+      font-size: 11px; font-weight: 800; border: 1px solid;
+    }
+    .tc-ico { display: flex; opacity: .9; }
+    .tc-title {
+      font-size: 15px; font-weight: 800; color: #fff; line-height: 1.4;
+      word-break: keep-all;
+    }
+    .tc-foot { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+    .tc-stat { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .tc-stat-lbl { color: var(--sub); font-weight: 600; }
+    .tc-stat-pct { color: #e2e8f0; font-weight: 800; }
+    .tc-bar-track { width: 100%; height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .tc-bar-fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+
+    .c0 .tc-badge { background: rgba(244,63,94,.14); color: #fda4af; border-color: rgba(244,63,94,.3); }
+    .c0 .tc-ico { color: #fb7185; }
+    .c0 .tc-bar-fill { background: linear-gradient(90deg, #f43f5e, #fb923c); }
+
+    .c1 .tc-badge { background: rgba(56,189,248,.14); color: #7dd3fc; border-color: rgba(56,189,248,.3); }
+    .c1 .tc-ico { color: #38bdf8; }
+    .c1 .tc-bar-fill { background: linear-gradient(90deg, #0ea5e9, #22d3ee); }
+
+    .c2 .tc-badge { background: rgba(16,185,129,.14); color: #6ee7b7; border-color: rgba(16,185,129,.3); }
+    .c2 .tc-ico { color: #34d399; }
+    .c2 .tc-bar-fill { background: linear-gradient(90deg, #10b981, #2dd4bf); }
+
+    .c3 .tc-badge { background: rgba(139,92,246,.15); color: #c4b5fd; border-color: rgba(139,92,246,.32); }
+    .c3 .tc-ico { color: #a78bfa; }
+    .c3 .tc-bar-fill { background: linear-gradient(90deg, #8b5cf6, #c084fc); }
+
+    .c4 .tc-badge { background: rgba(245,158,11,.15); color: #fcd34d; border-color: rgba(245,158,11,.32); }
+    .c4 .tc-ico { color: #fbbf24; }
+    .c4 .tc-bar-fill { background: linear-gradient(90deg, #f59e0b, #facc15); }
+
+    .c5 .tc-badge { background: rgba(99,102,241,.15); color: #a5b4fc; border-color: rgba(99,102,241,.32); }
+    .c5 .tc-ico { color: #818cf8; }
+    .c5 .tc-bar-fill { background: linear-gradient(90deg, #6366f1, #38bdf8); }
+
+    .sub-page { display: flex; flex-direction: column; gap: 14px; }
+    .sub-title { margin: 0; font-size: 19px; font-weight: 800; color: #fff; word-break: keep-all; letter-spacing: -0.02em; }
+    .sub-count { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 600; }
+
+    .tab-row {
+      display: flex; gap: 5px; padding: 4px; border-radius: 13px;
+      background: var(--card); border: 1px solid var(--border);
+    }
     .tab-btn {
-      flex: 1; height: 38px; padding: 0 8px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--sub);
+      flex: 1; height: 38px; padding: 0 8px; border-radius: 9px;
+      font-size: 13px; font-weight: 700; color: var(--sub); transition: all .15s;
     }
-    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-    .chip-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .tab-btn.active { background: #334155; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+
+    .chip-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .chip-scroll::-webkit-scrollbar { display: none; }
     .chip {
-      padding: 6px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--border);
       font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; flex-shrink: 0;
     }
-    .chip.active { background: var(--sky-soft); border-color: var(--sky); color: var(--sky); }
+    .chip.active { background: rgba(244,63,94,.16); border-color: rgba(244,63,94,.5); color: #fda4af; }
+
+    .action-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+    }
     .toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
     .tool-btn {
-      padding: 7px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
-      font-size: 12px; font-weight: 600; color: var(--sub);
+      padding: 6px 11px; border-radius: 9px; background: #1e293b; border: 1px solid #334155;
+      font-size: 12px; font-weight: 700; color: #cbd5e1;
     }
-    .tool-btn.active { background: var(--sky-soft); border-color: var(--sky); color: var(--sky); }
+    .tool-btn.active { background: rgba(244,63,94,.18); border-color: rgba(244,63,94,.45); color: #fda4af; }
 
-    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    .card-list { display: flex; flex-direction: column; gap: 12px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px 16px; display: flex; flex-direction: column; gap: 11px;
     }
-    .card.mem { border-color: rgba(16,185,129,.35); }
-    .card-tag { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-    .card-title { font-size: 14px; font-weight: 700; color: var(--sky); }
-    .card-body { font-size: 15px; line-height: 1.85; white-space: pre-wrap; word-break: keep-all; }
-    .blank {
-      display: inline-flex; align-items: center; justify-content: center; min-width: 52px; padding: 1px 8px; margin: 0 2px;
-      border-radius: 6px; background: var(--surface2); border: 1px dashed var(--sky);
-      color: transparent; font-weight: 700; font-size: 14px; user-select: none;
+    .card.mem { border-color: rgba(16,185,129,.4); }
+    .card-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; color: #fda4af;
+      background: rgba(244,63,94,.12); border: 1px solid rgba(244,63,94,.25);
+      padding: 2px 8px; border-radius: 999px; margin-bottom: 5px;
     }
-    .blank.open { background: var(--sky-soft); border-style: solid; color: #bae6fd; user-select: text; }
-    .blank-inp {
-      display: inline-block; width: 90px; padding: 2px 7px; margin: 0 2px; border-radius: 6px;
-      background: var(--surface2); border: 1px solid var(--border2); font-size: 14px; font-weight: 600; outline: none;
-    }
-    .blank-inp.ok { border-color: var(--green); background: var(--green-soft); color: #6ee7b7; }
-    .blank-inp.no { border-color: var(--red); background: var(--red-soft); color: #fca5a5; }
-    .ans-hl { padding: 1px 5px; border-radius: 5px; background: var(--accent-soft); color: #fdba74; font-weight: 700; }
-    .card-imgs { display: flex; flex-direction: column; gap: 8px; }
-    .img-btn { display: block; width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #0d131c; }
-    .img-btn img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: contain; }
-    .card-acts { display: flex; gap: 8px; padding-top: 6px; border-top: 1px solid rgba(36,48,68,.7); }
-    .act-btn {
-      flex: 1; height: 36px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border);
-      font-size: 12px; font-weight: 700; color: var(--sub);
-    }
-    .act-btn.mem-on { background: var(--green-soft); border-color: var(--green); color: #6ee7b7; }
-    .act-btn.mas-on { background: var(--gold-soft); border-color: var(--gold); color: #fde047; }
+    .card-title { font-size: 14px; font-weight: 800; color: #fff; line-height: 1.45; }
+    .card-body { font-size: 15px; line-height: 1.9; color: #e2e8f0; white-space: pre-wrap; word-break: keep-all; }
 
-    .flash-wrap { display: flex; flex-direction: column; gap: 12px; }
-    .flash-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sub); }
-    .flash-box {
-      min-height: 270px; background: var(--surface); border: 1px solid var(--border2); border-radius: 14px;
-      padding: 24px 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 14px; cursor: pointer;
+    .blank {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 52px; padding: 1px 9px; margin: 1px 2px; border-radius: 7px;
+      background: #1e293b; border: 1px dashed #475569;
+      color: transparent; font-weight: 700; font-size: .92em; user-select: none; transition: all .18s;
     }
-    .flash-box.flip { border-color: var(--accent); background: #141c29; align-items: stretch; text-align: left; }
-    .flash-badge { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface2); color: var(--sub); }
-    .flash-box.flip .flash-badge { background: var(--accent-soft); color: var(--accent); }
-    .flash-title { width: 100%; font-size: 17px; font-weight: 700; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
-    .flash-box.flip .flash-title { font-size: 14px; font-weight: 700; color: var(--sky); }
-    .q-blank {
-      display: inline-block; min-width: 32px; padding: 0 7px; margin: 0 2px;
-      border-radius: 6px; background: var(--sky-soft); border: 1px dashed var(--sky);
-      color: var(--sky); font-size: 14px; font-weight: 800; text-align: center; line-height: 1.5;
+    .blank.open {
+      background: rgba(244,63,94,.18); border: 1px solid rgba(244,63,94,.45);
+      color: #fda4af; user-select: text;
     }
-    .flash-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .flash-nav button { height: 44px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 14px; font-weight: 700; }
-    .flash-nav button:disabled { opacity: .35; }
+    .blank-inp {
+      display: inline-block; width: 92px; padding: 2px 8px; margin: 0 2px; border-radius: 7px;
+      background: #0b1120; border: 1px solid #334155; font-size: 14px; font-weight: 700; outline: none;
+    }
+    .blank-inp:focus { border-color: var(--rose); }
+    .blank-inp.ok { border-color: var(--emerald); background: rgba(16,185,129,.16); color: #6ee7b7; }
+    .blank-inp.no { border-color: var(--rose); background: rgba(244,63,94,.16); color: #fda4af; }
+    .ans-hl {
+      padding: 1px 6px; border-radius: 6px;
+      background: rgba(244,63,94,.18); border: 1px solid rgba(244,63,94,.35);
+      color: #fda4af; font-weight: 700;
+    }
+
+    .card-imgs { display: flex; flex-direction: column; gap: 8px; }
+    .img-btn {
+      display: block; width: 100%; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); background: #070b14; padding: 4px;
+    }
+    .img-btn img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; border-radius: 8px; }
+
+    .card-acts { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(30,41,59,.85); }
+    .act-btn {
+      flex: 1; height: 36px; border-radius: 10px; background: #1e293b; border: 1px solid #334155;
+      font-size: 12px; font-weight: 700; color: #cbd5e1; transition: all .15s;
+    }
+    .act-btn.mem-on { background: rgba(16,185,129,.16); border-color: rgba(16,185,129,.55); color: #6ee7b7; }
+    .act-btn.mas-on { background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.55); color: #fcd34d; }
+
+    .flash-wrap { display: flex; flex-direction: column; gap: 14px; }
+    .flash-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+    }
+    .flash-cnt { font-size: 12px; font-weight: 800; color: #fb7185; white-space: nowrap; }
+    .flash-track { flex: 1; height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .flash-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #f97316); border-radius: 999px; transition: width .25s; }
+
+    .fc-stage { perspective: 1200px; }
+    .fc-inner {
+      position: relative; width: 100%; min-height: 330px; cursor: pointer;
+      transform-style: preserve-3d; transition: transform .5s cubic-bezier(.22,1,.36,1);
+    }
+    .fc-inner.flip { transform: rotateY(180deg); }
+    .fc-face {
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      background: var(--card); border-radius: 22px; padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      display: flex; flex-direction: column;
+    }
+    .fc-front {
+      min-height: 330px; border: 2px solid var(--border);
+      align-items: center; justify-content: center; text-align: center; gap: 12px;
+    }
+    .fc-back {
+      position: absolute; inset: 0; overflow-y: auto;
+      transform: rotateY(180deg);
+      border: 2px solid rgba(244,63,94,.42); gap: 12px; text-align: left;
+    }
+    .fc-inner.flip .fc-front { visibility: hidden; pointer-events: none; }
+    .fc-inner:not(.flip) .fc-back { visibility: hidden; pointer-events: none; }
+    .fc-inner.flip .fc-back { position: relative; min-height: 330px; }
+    .fc-inner.flip .fc-front { position: absolute; inset: 0; }
+
+    .fc-badge {
+      display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 800;
+      background: rgba(244,63,94,.15); color: #fda4af; border: 1px solid rgba(244,63,94,.3);
+    }
+    .fc-front-q {
+      width: 100%; font-size: 18px; font-weight: 800; color: #fff; line-height: 1.55;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .fc-hint { margin-top: 10px; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .fc-back-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .flash-nav { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 10px; }
+    .fn-btn {
+      height: 44px; border-radius: 12px; font-size: 14px; font-weight: 800;
+      background: var(--card); border: 1px solid var(--border2); color: #e2e8f0;
+    }
+    .fn-btn.main { background: #e11d48; border-color: #f43f5e; color: #fff; box-shadow: 0 8px 20px rgba(225,29,72,.28); }
+    .fn-btn:disabled { opacity: .35; }
 
     .search-row { display: flex; gap: 8px; }
     .search-inp {
-      flex: 1; height: 44px; padding: 0 13px; border-radius: 8px;
-      background: var(--surface); border: 1px solid var(--border2); font-size: 16px; outline: none;
+      flex: 1; height: 44px; padding: 0 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border2); font-size: 16px; outline: none;
     }
-    .search-inp:focus { border-color: var(--sky); }
-    .search-clr { padding: 0 12px; height: 44px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; color: var(--sub); }
+    .search-inp:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(244,63,94,.15); }
+    .search-clr {
+      padding: 0 14px; height: 44px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--sub);
+    }
     .raw-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 13px 14px; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 14px 15px; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 8px;
     }
+    .raw-card:active { background: var(--card2); }
     .raw-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .raw-title { font-size: 14px; font-weight: 700; color: var(--green); }
-    .raw-badge { font-size: 11px; font-weight: 700; color: var(--sky); background: var(--sky-soft); padding: 2px 7px; border-radius: 999px; }
-    .raw-snip { font-size: 13px; line-height: 1.55; color: var(--sub); background: var(--surface2); padding: 6px 9px; border-radius: 6px; word-break: keep-all; }
-    .raw-ln { font-size: 11px; color: var(--muted); margin-right: 6px; }
-    .raw-body { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
-    mark.hl { background: rgba(250,204,21,.28); color: #fef08a; padding: 0 2px; border-radius: 3px; font-weight: 700; }
-    mark.hl.cur { background: var(--accent); color: #0a0e14; }
-    .empty { text-align: center; padding: 36px 16px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    .raw-title { font-size: 14px; font-weight: 800; color: #fff; }
+    .raw-badge {
+      font-size: 11px; font-weight: 800; color: #a5b4fc;
+      background: rgba(99,102,241,.18); border: 1px solid rgba(99,102,241,.32);
+      padding: 2px 8px; border-radius: 999px; flex-shrink: 0;
+    }
+    .raw-snip {
+      font-size: 13px; line-height: 1.6; color: #cbd5e1; background: var(--bg);
+      border: 1px solid rgba(30,41,59,.8); padding: 7px 10px; border-radius: 9px; word-break: keep-all;
+    }
+    .raw-ln { font-size: 11px; color: var(--muted); margin-right: 6px; font-weight: 700; }
+    .raw-body {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; font-size: 14px; line-height: 1.85; white-space: pre-wrap; word-break: break-word; color: #e2e8f0;
+    }
+    mark.hl { background: rgba(99,102,241,.32); color: #c7d2fe; padding: 1px 3px; border-radius: 4px; font-weight: 700; }
+    mark.hl.cur { background: #f43f5e; color: #fff; }
+    .empty {
+      text-align: center; padding: 40px 16px; color: var(--muted); font-size: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,14,.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
-    .modal-box { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border2); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .modal-title { margin: 0; font-size: 16px; font-weight: 800; }
-    .f-lbl { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
-    .f-inp { width: 100%; height: 42px; padding: 0 11px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border2); font-size: 16px; outline: none; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,14,.78); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-box {
+      width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border2);
+      border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 24px 48px rgba(0,0,0,.5);
+    }
+    .modal-title { margin: 0; font-size: 16px; font-weight: 800; color: #fff; }
+    .f-lbl { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 5px; }
+    .f-inp {
+      width: 100%; height: 42px; padding: 0 12px; border-radius: 11px;
+      background: var(--bg); border: 1px solid var(--border2); font-size: 16px; color: #fff; outline: none;
+    }
+    .f-inp:focus { border-color: var(--indigo); }
     .u-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .u-pill { padding: 6px 10px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); font-size: 13px; color: var(--sub); }
-    .u-pill.active { background: var(--green-soft); border-color: var(--green); color: #6ee7b7; }
+    .u-pill {
+      padding: 6px 11px; border-radius: 999px; background: #1e293b; border: 1px solid #334155;
+      font-size: 13px; font-weight: 700; color: var(--sub);
+    }
+    .u-pill.active { background: rgba(99,102,241,.22); border-color: rgba(129,140,248,.65); color: #c7d2fe; }
     .m-acts { display: flex; gap: 8px; }
-    .btn-ok { flex: 1; height: 40px; border-radius: 8px; background: var(--accent); color: #0a0e14; font-weight: 800; }
-    .btn-no { flex: 1; height: 40px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); color: var(--sub); font-weight: 700; }
-    .btn-del { flex: 1; height: 40px; border-radius: 8px; background: var(--red); color: #fff; font-weight: 800; }
-    .lightbox { position: fixed; inset: 0; background: rgba(4,7,12,.96); z-index: 200; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 10px; }
-    .lightbox img { max-width: 100%; height: auto; border-radius: 8px; transition: transform .2s; }
+    .btn-ok { flex: 1; height: 42px; border-radius: 11px; background: #4f46e5; color: #fff; font-weight: 800; }
+    .btn-ok-rose { flex: 1; height: 42px; border-radius: 11px; background: #e11d48; color: #fff; font-weight: 800; }
+    .btn-no { flex: 1; height: 42px; border-radius: 11px; background: #1e293b; border: 1px solid #334155; color: #cbd5e1; font-weight: 700; }
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(4,7,14,.95); backdrop-filter: blur(4px);
+      z-index: 200; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; gap: 12px;
+    }
+    .lightbox img { max-width: 100%; height: auto; border-radius: 10px; transition: transform .2s; }
     .lightbox-cap { font-size: 13px; color: var(--sub); text-align: center; }
   </style>
 </head>
@@ -239,7 +455,7 @@
       title: '소방시설관리사 화재안전기준',
       firstExam: '2027-05-15',
       secondExam: '2027-09-18',
-      defaultUserId: '관리사',
+      defaultUserId: '기본 사용자',
       githubRepo: '',
       githubBranch: 'main'
     };
@@ -354,7 +570,6 @@
         items: []
       };
       if (!trimmed) return fallback;
-
       const blob = new Blob([trimmed], { type: 'text/javascript;charset=utf-8' });
       const blobUrl = URL.createObjectURL(blob);
       try {
@@ -368,6 +583,29 @@
       }
       return fallback;
     }
+
+    function splitTopicBadge(title, index) {
+      const m = String(title || '').match(/\(([^)]*(?:NFTC|NFPC)[^)]*)\)/i);
+      if (m) {
+        return {
+          badge: m[1].trim(),
+          cleanTitle: title.replace(m[0], '').trim()
+        };
+      }
+      return {
+        badge: String(index + 1).padStart(2, '0'),
+        cleanTitle: title
+      };
+    }
+
+    const TOPIC_ICONS = [
+      `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>`,
+      `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>`,
+      `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364 6.364l-2.121-2.121M7.757 7.757L5.636 5.636m12.728 0l-2.121 2.121M7.757 16.243l-2.121 2.121"/></svg>`,
+      `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+      `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>`,
+      `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`
+    ];
 
     async function loadTopics() {
       const files = await listGitHubDir('topics', (name) => /\.js$/i.test(name) || !name.includes('.'));
@@ -437,6 +675,7 @@
       if (view === 'master') ui.masterTab = 'blank';
       if (view === 'memorized') ui.memTab = 'memorized';
       if (['blank', 'flashcard', 'tables'].includes(view)) ui.filterTopic = 'all';
+      if (view === 'search' && typeof params.q === 'string') ui.genQ = params.q;
       ui.route = { view, params }; ui.overlay = null;
       history.pushState({ view, params, overlay: null }, '', `#${view}`);
       render(); scrollTo(0, 0);
@@ -450,9 +689,7 @@
       const hadOverlay = Boolean(ui.overlay);
       ui.overlay = null;
       renderOverlay();
-      if (hadOverlay && history.state && history.state.overlay) {
-        history.back();
-      }
+      if (hadOverlay && history.state && history.state.overlay) history.back();
     }
     addEventListener('popstate', (e) => {
       const s = e.state || { view: 'home', params: {}, overlay: null };
@@ -480,11 +717,11 @@
       const m = isMem(it.uid), s = isMas(it.uid);
       const body = renderBody(it, opt.reveal, opt.terms);
       return `<article class="card${m ? ' mem' : ''}">
-        <div>${opt.tag ? `<div class="card-tag">${esc(it.topicTitle)}</div>` : ''}<div class="card-title">${opt.terms?.length ? hlHtml(it.title, opt.terms) : esc(it.title)}</div></div>
+        <div>${opt.tag ? `<span class="card-tag">${esc(it.topicTitle)}</span>` : ''}<div class="card-title">${opt.terms?.length ? hlHtml(it.title, opt.terms) : esc(it.title)}</div></div>
         ${body ? `<div class="card-body">${body}</div>` : ''}${renderImgs(it)}
         <div class="card-acts">
-          <button type="button" class="act-btn${m ? ' mem-on' : ''}" data-mem="${esc(it.uid)}">${m ? '✓ 암기완료' : '암기완료'}</button>
-          <button type="button" class="act-btn${s ? ' mas-on' : ''}" data-mas="${esc(it.uid)}">${s ? '★ 마스터카드' : '☆ 마스터카드'}</button>
+          <button type="button" class="act-btn${m ? ' mem-on' : ''}" data-mem="${esc(it.uid)}">${m ? '✓ 암기 완료' : '암기 완료'}</button>
+          <button type="button" class="act-btn${s ? ' mas-on' : ''}" data-mas="${esc(it.uid)}">${s ? '★ 마스터 카드' : '☆ 마스터 카드'}</button>
         </div></article>`;
     };
     const filterChips = () => `<div class="chip-scroll">
@@ -500,53 +737,41 @@
       return arr;
     };
 
-    function extractFirstSentence(str) {
-      let depth = 0, inBlank = false;
-      for (let i = 0; i < str.length; i++) {
-        const ch = str[i];
-        if (ch === '{' && str[i + 1] === '{') { inBlank = true; i++; continue; }
-        if (ch === '}' && str[i + 1] === '}') { inBlank = false; i++; continue; }
-        if (inBlank) continue;
-        if (ch === '(' || ch === '（') depth++;
-        else if ((ch === ')' || ch === '）') && depth > 0) depth--;
-        else if (depth === 0 && (ch === '.' || ch === '?' || ch === '!')) {
-          const next = str[i + 1];
-          if (!next || /\s/.test(next)) return str.slice(0, i + 1).trim();
-        }
-      }
-      return str.trim();
-    }
-
     function makeFlashQuestion(it) {
       const rawTitle = String(it.title || '').trim();
       const rawText = String(it.text || '').trim();
       const isTruncated = rawTitle.endsWith('…') || rawTitle.endsWith('...');
-
-      if (!isTruncated) {
-        return { tag: '', html: esc(rawTitle) };
-      }
+      if (!isTruncated) return { tag: '', q: rawTitle };
 
       let tag = '';
       const secMatch = rawTitle.match(/^(\[[^\]]+\])\s*/);
       if (secMatch) tag = secMatch[1];
 
-      const firstLine = (rawText.split(/\r?\n/).find((l) => l.trim()) || '').trim();
-      const numMatch = firstLine.match(/^(\d+(?:\.\d+)*\.?)\s+/);
-      let body = firstLine;
+      const cleanText = rawText.replace(/\r?\n+/g, ' ').trim();
+      const numMatch = cleanText.match(/^(\d+(?:\.\d+)*\.?)\s+/);
+      let body = cleanText;
       if (numMatch) {
         tag = tag ? `${tag} ${numMatch[1]}` : numMatch[1];
-        body = firstLine.slice(numMatch[0].length).trim();
+        body = cleanText.slice(numMatch[0].length).trim();
       }
+      if (!body) return { tag, q: rawTitle.replace(/[…]+$|\.\.\.$/, '').trim() };
 
-      if (!body) {
-        return { tag, html: esc(rawTitle.replace(/[…]+$|\.\.\.$/, '').trim()) };
+      const pickFirstSentence = (str) => {
+        const m = str.match(/^.+?[.?!](?=\s|$)/);
+        return m ? m[0].trim() : str.trim();
+      };
+      const firstBlankPos = body.indexOf('{{');
+      if (firstBlankPos !== -1) {
+        const beforeBlank = body.slice(0, firstBlankPos).trim();
+        if (beforeBlank.length >= 10) {
+          const firstSent = pickFirstSentence(beforeBlank);
+          const qText = firstSent.length >= 10 ? firstSent : beforeBlank;
+          return { tag, q: qText.replace(/[:,\s]+$/, '') + ' ?' };
+        }
+        const masked = body.replace(/\{\{[\s\S]+?\}\}/g, '( ? )');
+        return { tag, q: pickFirstSentence(masked) };
       }
-
-      const firstSent = extractFirstSentence(body);
-      const html = parseBlanks(firstSent)
-        .map((seg) => (seg.t === 'txt' ? esc(seg.v) : '<span class="q-blank">?</span>'))
-        .join('');
-      return { tag, html };
+      return { tag, q: pickFirstSentence(body) };
     }
 
     const renderFlash = (raw, showTag) => {
@@ -555,26 +780,46 @@
       ui.flashIdx = Math.max(0, Math.min(ui.flashIdx, list.length - 1));
       const it = list[ui.flashIdx], m = isMem(it.uid), s = isMas(it.uid);
       const fq = makeFlashQuestion(it);
-      const metaTag = [showTag ? it.topicTitle : '', fq.tag].filter(Boolean).join(' · ');
+      const pct = Math.round(((ui.flashIdx + 1) / list.length) * 100);
+      const badgeText = fq.tag || (showTag ? it.topicTitle : '문제');
       return `<div class="flash-wrap">
-        <div class="flash-top"><span>${ui.flashIdx + 1} / ${list.length}</span><button type="button" class="tool-btn" data-shuf>섞기</button></div>
-        <div class="flash-box${ui.flashFlip ? ' flip' : ''}" id="fbox" data-flip>
-          <span class="flash-badge">${ui.flashFlip ? '정답' : '문제'}</span>
-          ${metaTag ? `<div class="card-tag">${esc(metaTag)}</div>` : ''}
-          ${ui.flashFlip
-            ? `${!fq.tag ? `<div class="flash-title">${esc(it.title)}</div>` : ''}${it.text ? `<div class="card-body">${renderBody(it, true)}</div>` : ''}${renderImgs(it)}`
-            : `<div class="flash-title">${fq.html}</div>`
-          }
+        <div class="flash-bar">
+          <span class="flash-cnt">${ui.flashIdx + 1} / ${list.length}</span>
+          <div class="flash-track"><div class="flash-fill" style="width:${pct}%"></div></div>
+          <button type="button" class="tool-btn" data-shuf>🔀 셔플</button>
         </div>
-        <div class="card-acts">
-          <button type="button" class="act-btn${m ? ' mem-on' : ''}" data-mem="${esc(it.uid)}">${m ? '✓ 암기완료' : '암기완료'}</button>
-          <button type="button" class="act-btn${s ? ' mas-on' : ''}" data-mas="${esc(it.uid)}">${s ? '★ 마스터카드' : '☆ 마스터카드'}</button>
+
+        <div class="fc-stage">
+          <div class="fc-inner${ui.flashFlip ? ' flip' : ''}" id="fbox" data-flip>
+            <div class="fc-face fc-front">
+              <span class="fc-badge">${esc(badgeText)}</span>
+              ${showTag && fq.tag ? `<div style="font-size:12px;color:#94a3b8;font-weight:600">${esc(it.topicTitle)}</div>` : ''}
+              <div class="fc-front-q">${esc(fq.q)}</div>
+              <div class="fc-hint">🔄 탭하여 뒤집기</div>
+            </div>
+            <div class="fc-face fc-back">
+              <div class="fc-back-head">
+                <span class="fc-badge">${esc(badgeText)}</span>
+                <span style="font-size:11px;color:#64748b">다시 탭하면 앞면</span>
+              </div>
+              ${!fq.tag ? `<div class="card-title">${esc(it.title)}</div>` : ''}
+              ${it.text ? `<div class="card-body">${renderBody(it, true)}</div>` : ''}
+              ${renderImgs(it)}
+            </div>
+          </div>
         </div>
+
+        <div class="card-acts" style="border-top:none;padding-top:0">
+          <button type="button" class="act-btn${m ? ' mem-on' : ''}" data-mem="${esc(it.uid)}">${m ? '✓ 암기 완료' : '암기 완료'}</button>
+          <button type="button" class="act-btn${s ? ' mas-on' : ''}" data-mas="${esc(it.uid)}">${s ? '★ 마스터 카드' : '☆ 마스터 카드'}</button>
+        </div>
+
         <div class="flash-nav">
-          <button type="button" data-fprev ${ui.flashIdx <= 0 ? 'disabled' : ''}>이전</button>
-          <button type="button" data-flip>${ui.flashFlip ? '문제 보기' : '정답 보기'}</button>
-          <button type="button" data-fnext ${ui.flashIdx >= list.length - 1 ? 'disabled' : ''}>다음</button>
-        </div></div>`;
+          <button type="button" class="fn-btn" data-fprev ${ui.flashIdx <= 0 ? 'disabled' : ''}>← 이전</button>
+          <button type="button" class="fn-btn main" data-flip>${ui.flashFlip ? '문제 보기' : '정답 보기'}</button>
+          <button type="button" class="fn-btn" data-fnext ${ui.flashIdx >= list.length - 1 ? 'disabled' : ''}>다음 →</button>
+        </div>
+      </div>`;
     };
 
     function renderHome() {
@@ -586,43 +831,125 @@
       const d = saved.examDates;
 
       appEl.innerHTML = `
-        <h1 class="app-title">${esc(CONFIG.title)}</h1>
-        <div class="exam-grid">
-          <button type="button" class="exam-chip" data-ov="exam">
-            <div><span class="exam-label">1차 시험일</span><span class="exam-date">${esc(d.first || '날짜 설정')}</span></div>
-            <span class="exam-dday">${esc(formatDday(d.first))}</span>
-          </button>
-          <button type="button" class="exam-chip" data-ov="exam">
-            <div><span class="exam-label">2차 시험일</span><span class="exam-date">${esc(d.second || '날짜 설정')}</span></div>
-            <span class="exam-dday">${esc(formatDday(d.second))}</span>
-          </button>
-        </div>
-        <div class="user-row">
-          <button type="button" class="user-btn" data-ov="user">
-            <span class="user-dot"></span><span class="user-label">ID</span><span class="user-val">${esc(saved.currentUserId)}</span>
-          </button>
-          <button type="button" class="reset-btn" data-ov="reset">초기화</button>
-        </div>
-        <div class="methods">
-          <button type="button" class="method-btn" data-nav="blank"><span class="dot b"></span>빈칸넣기</button>
-          <button type="button" class="method-btn" data-nav="flashcard"><span class="dot f"></span>플래시카드</button>
-          <button type="button" class="method-btn" data-nav="raw-search"><span class="dot r"></span>원문검색</button>
-          <button type="button" class="method-btn" data-nav="search"><span class="dot s"></span>일반검색</button>
-        </div>
-        <div class="progress-strip">
-          <button type="button" class="progress-cell" data-nav="memorized"><span class="p-lbl">암기완료</span><span class="p-val mem">${pct}%</span></button>
-          <button type="button" class="progress-cell" data-nav="master"><span class="p-lbl">마스터카드</span><span class="p-val mas">${masCnt}</span></button>
-          <button type="button" class="progress-cell" data-nav="tables"><span class="p-lbl">표이미지</span><span class="p-val img">${imgCnt}</span></button>
-        </div>
-        <div class="topic-list">
-          ${data.topics.length ? data.topics.map((t, i) => {
-            const done = t.items.filter((x) => isMem(x.uid)).length, tot = t.items.length, p = tot ? Math.round((done / tot) * 100) : 0;
-            return `<button type="button" class="topic-row" data-topic="${esc(t.id)}">
-              <div class="topic-left"><span class="topic-num">${i + 1}</span><span class="topic-title">${esc(t.title)}</span></div>
-              <span class="topic-cnt${tot && done === tot ? ' done' : ''}">${done}/${tot}</span>
-              <span class="topic-bar" style="width:${p}%"></span></button>`;
-          }).join('') : '<div class="empty">topics 폴더에 주제 파일을 추가하세요.</div>'}
-        </div>`;
+        <header class="home-header">
+          <div class="brand-row">
+            <div class="brand-icon">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+              </svg>
+            </div>
+            <h1 class="brand-title">${esc(CONFIG.title)}</h1>
+          </div>
+
+          <div class="meta-row">
+            <button type="button" class="pill-btn pill-user" data-ov="user">
+              <span>👤</span><span>${esc(saved.currentUserId)}</span>
+            </button>
+            <button type="button" class="pill-btn pill-exam-btn" data-ov="exam">
+              <span>📅</span><span>시험일 설정</span>
+            </button>
+          </div>
+
+          <div class="dday-row">
+            <button type="button" class="dday-badge dday-1" data-ov="exam">
+              <span>1차</span><span class="dday-val">${esc(formatDday(d.first))}</span>
+            </button>
+            <button type="button" class="dday-badge dday-2" data-ov="exam">
+              <span>2차</span><span class="dday-val">${esc(formatDday(d.second))}</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="progress-card">
+          <div class="prog-top">
+            <div class="prog-title-wrap">
+              <div class="prog-icon">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+              </div>
+              <h2 class="prog-title">나의 학습 진도율</h2>
+            </div>
+            <div class="prog-right">
+              <span class="prog-pct">${pct}%</span>
+              <button type="button" class="prog-reset" data-ov="reset">초기화</button>
+            </div>
+          </div>
+          <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+          <div class="prog-grid">
+            <button type="button" class="prog-cell" data-nav="memorized">
+              <span class="prog-cell-lbl">암기 완료</span>
+              <span class="prog-cell-val">${memCnt} / ${total}</span>
+            </button>
+            <button type="button" class="prog-cell" data-nav="master">
+              <span class="prog-cell-lbl">마스터 카드</span>
+              <span class="prog-cell-val">${masCnt} / ${total}</span>
+            </button>
+            <button type="button" class="prog-cell" data-nav="tables">
+              <span class="prog-cell-lbl">표 이미지</span>
+              <span class="prog-cell-val">${imgCnt}개</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="mode-bar">
+          <div class="mode-tabs">
+            <button type="button" class="mode-tab primary" data-nav="blank">✏️ 빈칸 넣기</button>
+            <button type="button" class="mode-tab" data-nav="flashcard">🗂️ 플래시 카드</button>
+            <button type="button" class="mode-tab" data-nav="raw-search">🔎 원문 검색</button>
+          </div>
+          <form id="home-search-form" class="quick-search-row">
+            <div class="quick-search-wrap">
+              <span class="quick-search-icon">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                </svg>
+              </span>
+              <input id="home-search-inp" class="quick-search-inp" type="search" placeholder="조항 번호, 키워드 검색..." autocomplete="off" enterkeyhint="search" />
+            </div>
+            <button type="button" class="table-only-btn" data-nav="tables">🖼️ 표만 보기</button>
+          </form>
+        </section>
+
+        <section>
+          <div class="sec-head">
+            <div class="sec-title-wrap">
+              <span class="sec-icon">
+                <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+              </span>
+              <h2 class="sec-title">화재안전기준 (파일별 주제)</h2>
+            </div>
+            <button type="button" class="sec-all-btn" data-nav="blank">전체 보기</button>
+          </div>
+
+          <div class="topic-grid">
+            ${data.topics.length ? data.topics.map((t, i) => {
+              const done = t.items.filter((x) => isMem(x.uid)).length;
+              const tot = t.items.length;
+              const tp = tot ? Math.round((done / tot) * 100) : 0;
+              const { badge, cleanTitle } = splitTopicBadge(t.title, i);
+              const cIdx = i % 6;
+              return `
+                <button type="button" class="topic-card c${cIdx}" data-topic="${esc(t.id)}">
+                  <div class="tc-top">
+                    <span class="tc-badge">${esc(badge)}</span>
+                    <span class="tc-ico">${TOPIC_ICONS[cIdx]}</span>
+                  </div>
+                  <div class="tc-title">${esc(cleanTitle)}</div>
+                  <div class="tc-foot">
+                    <div class="tc-stat">
+                      <span class="tc-stat-lbl">완료 조항 ${done} / ${tot}</span>
+                      <span class="tc-stat-pct">${tp}%</span>
+                    </div>
+                    <div class="tc-bar-track"><div class="tc-bar-fill" style="width:${tp}%"></div></div>
+                  </div>
+                </button>`;
+            }).join('') : '<div class="empty">topics 폴더에 주제 파일을 추가하세요.</div>'}
+          </div>
+        </section>`;
     }
 
     function updateRawResults() {
@@ -685,56 +1012,56 @@
         const list = ui.onlyUnmem ? t.items.filter((x) => !isMem(x.uid)) : t.items;
         let body = '';
         if (ui.topicTab === 'blank') {
-          body = `<div class="toolbar">
-            <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 보기'}</button>
+          body = `<div class="action-bar"><div class="toolbar">
+            <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 정답 보기'}</button>
             <button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button>
             <button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button>
-          </div><div class="card-list">${list.length ? list.map((x) => renderCard(x)).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div>`;
+          </div></div><div class="card-list">${list.length ? list.map((x) => renderCard(x)).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div>`;
         } else if (ui.topicTab === 'flashcard') {
           body = `<div class="toolbar"><button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button></div>${renderFlash(list, false)}`;
         } else {
           body = `<div class="card-list">${imgs.length ? imgs.map((x) => renderCard(x, { reveal: true })).join('') : '<div class="empty">등록된 표이미지가 없습니다.</div>'}</div>`;
         }
-        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">${esc(t.title)}</h1><div class="sub-count">${done} / ${t.items.length}</div></div>
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">${esc(t.title)}</h1><div class="sub-count">완료 조항 ${done} / ${t.items.length}</div></div>
           <div class="tab-row">
-            <button type="button" class="tab-btn${ui.topicTab === 'blank' ? ' active' : ''}" data-ttab="blank">빈칸넣기</button>
-            <button type="button" class="tab-btn${ui.topicTab === 'flashcard' ? ' active' : ''}" data-ttab="flashcard">플래시카드</button>
-            <button type="button" class="tab-btn${ui.topicTab === 'tables' ? ' active' : ''}" data-ttab="tables">표이미지 (${imgs.length})</button>
+            <button type="button" class="tab-btn${ui.topicTab === 'blank' ? ' active' : ''}" data-ttab="blank">✏️ 빈칸 넣기</button>
+            <button type="button" class="tab-btn${ui.topicTab === 'flashcard' ? ' active' : ''}" data-ttab="flashcard">🗂️ 플래시 카드</button>
+            <button type="button" class="tab-btn${ui.topicTab === 'tables' ? ' active' : ''}" data-ttab="tables">🖼️ 표 (${imgs.length})</button>
           </div>${body}</div>`;
       } else if (view === 'blank') {
         const list = getFiltered();
-        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">빈칸넣기</h1><div class="sub-count">${list.length}개</div></div>${filterChips()}
-          <div class="toolbar">
-            <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 보기'}</button>
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">빈칸 넣기</h1><div class="sub-count">${list.length}개 조항</div></div>${filterChips()}
+          <div class="action-bar"><div class="toolbar">
+            <button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 정답 보기'}</button>
             <button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button>
             <button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button>
-          </div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: ui.filterTopic === 'all' })).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div></div>`;
+          </div></div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: ui.filterTopic === 'all' })).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div></div>`;
       } else if (view === 'flashcard') {
         const list = getFiltered();
-        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">플래시카드</h1><div class="sub-count">${list.length}개</div></div>${filterChips()}
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">플래시 카드</h1><div class="sub-count">${list.length}개 카드</div></div>${filterChips()}
           <div class="toolbar"><button type="button" class="tool-btn${ui.onlyUnmem ? ' active' : ''}" data-unmem>미암기만</button></div>${renderFlash(list, ui.filterTopic === 'all')}</div>`;
       } else if (view === 'master') {
         const list = data.allItems.filter((x) => isMas(x.uid));
-        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">마스터카드</h1><div class="sub-count">${list.length}개</div></div>
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">마스터 카드</h1><div class="sub-count">${list.length}개</div></div>
           <div class="tab-row">
-            <button type="button" class="tab-btn${ui.masterTab === 'blank' ? ' active' : ''}" data-mtab="blank">빈칸넣기</button>
-            <button type="button" class="tab-btn${ui.masterTab === 'flashcard' ? ' active' : ''}" data-mtab="flashcard">플래시카드</button>
+            <button type="button" class="tab-btn${ui.masterTab === 'blank' ? ' active' : ''}" data-mtab="blank">✏️ 빈칸 넣기</button>
+            <button type="button" class="tab-btn${ui.masterTab === 'flashcard' ? ' active' : ''}" data-mtab="flashcard">🗂️ 플래시 카드</button>
           </div>
-          ${ui.masterTab === 'blank' ? `<div class="toolbar"><button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 보기'}</button><button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button></div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true })).join('') : '<div class="empty">등록된 마스터카드가 없습니다.</div>'}</div>` : renderFlash(list, true)}</div>`;
+          ${ui.masterTab === 'blank' ? `<div class="action-bar"><div class="toolbar"><button type="button" class="tool-btn${ui.allOpen ? ' active' : ''}" data-allopen>${ui.allOpen ? '전체 가리기' : '전체 정답 보기'}</button><button type="button" class="tool-btn${ui.inputMode ? ' active' : ''}" data-inpmode>직접 입력</button></div></div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true })).join('') : '<div class="empty">등록된 마스터 카드가 없습니다.</div>'}</div>` : renderFlash(list, true)}</div>`;
       } else if (view === 'memorized') {
         const m = data.allItems.filter((x) => isMem(x.uid)), u = data.allItems.filter((x) => !isMem(x.uid));
         const list = ui.memTab === 'memorized' ? m : u;
-        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">암기완료</h1><div class="sub-count">${m.length} / ${data.allItems.length}</div></div>
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">암기 완료</h1><div class="sub-count">${m.length} / ${data.allItems.length}</div></div>
           <div class="tab-row">
-            <button type="button" class="tab-btn${ui.memTab === 'memorized' ? ' active' : ''}" data-memtab="memorized">암기완료 (${m.length})</button>
+            <button type="button" class="tab-btn${ui.memTab === 'memorized' ? ' active' : ''}" data-memtab="memorized">암기 완료 (${m.length})</button>
             <button type="button" class="tab-btn${ui.memTab === 'unmemorized' ? ' active' : ''}" data-memtab="unmemorized">미암기 (${u.length})</button>
           </div><div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true })).join('') : '<div class="empty">표시할 항목이 없습니다.</div>'}</div></div>`;
       } else if (view === 'tables') {
         const list = data.allItems.filter((x) => x.images.length && (ui.filterTopic === 'all' || x.topicId === ui.filterTopic));
-        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">표이미지</h1><div class="sub-count">${list.length}개</div></div>${filterChips()}
-          <div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true, reveal: true })).join('') : '<div class="empty">등록된 표이미지가 없습니다.</div>'}</div></div>`;
+        appEl.innerHTML = `<div class="sub-page"><div><h1 class="sub-title">표 이미지</h1><div class="sub-count">${list.length}개</div></div>${filterChips()}
+          <div class="card-list">${list.length ? list.map((x) => renderCard(x, { tag: true, reveal: true })).join('') : '<div class="empty">등록된 표 이미지가 없습니다.</div>'}</div></div>`;
       } else if (view === 'raw-search') {
-        appEl.innerHTML = `<div class="sub-page"><h1 class="sub-title">원문검색</h1>
+        appEl.innerHTML = `<div class="sub-page"><h1 class="sub-title">원문 검색</h1>
           <div class="search-row"><input id="raw-inp" class="search-inp" type="search" placeholder="검색어 입력" value="${esc(ui.rawQ)}" autocomplete="off"><button type="button" class="search-clr" data-clr-raw>지우기</button></div>
           <div id="raw-res" class="card-list"></div></div>`;
         if (data.rawDocs === null) { document.getElementById('raw-res').innerHTML = '<div class="empty">불러오는 중...</div>'; ensureRawDocs(); }
@@ -749,8 +1076,8 @@
           <div class="raw-body" id="rdoc-body">${terms.length ? hlHtml(doc.content, terms) : esc(doc.content)}</div></div>`;
         if (terms.length) jumpHit(0, false);
       } else if (view === 'search') {
-        appEl.innerHTML = `<div class="sub-page"><h1 class="sub-title">일반검색</h1>
-          <div class="search-row"><input id="gen-inp" class="search-inp" type="search" placeholder="검색어 입력" value="${esc(ui.genQ)}" autocomplete="off"><button type="button" class="search-clr" data-clr-gen>지우기</button></div>
+        appEl.innerHTML = `<div class="sub-page"><h1 class="sub-title">일반 검색</h1>
+          <div class="search-row"><input id="gen-inp" class="search-inp" type="search" placeholder="조항 번호, 키워드 검색..." value="${esc(ui.genQ)}" autocomplete="off"><button type="button" class="search-clr" data-clr-gen>지우기</button></div>
           <div id="gen-res" class="card-list"></div></div>`;
         updateGenResults();
       }
@@ -761,18 +1088,18 @@
       const ov = ui.overlay;
       if (!ov) { modalEl.innerHTML = ''; return; }
       if (ov.type === 'exam') {
-        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="exam-form" class="modal-box"><h2 class="modal-title">시험일 설정</h2>
+        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="exam-form" class="modal-box"><h2 class="modal-title">📅 시험일 설정</h2>
           <div><label class="f-lbl" for="e1">1차 시험일</label><input id="e1" class="f-inp" type="date" value="${esc(saved.examDates.first)}"></div>
           <div><label class="f-lbl" for="e2">2차 시험일</label><input id="e2" class="f-inp" type="date" value="${esc(saved.examDates.second)}"></div>
-          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>취소</button><button type="submit" class="btn-ok">저장</button></div></form></div>`;
+          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>취소</button><button type="submit" class="btn-ok-rose">저장</button></div></form></div>`;
       } else if (ov.type === 'user') {
-        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="user-form" class="modal-box"><h2 class="modal-title">개인 아이디</h2>
+        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="user-form" class="modal-box"><h2 class="modal-title">👤 개인 아이디 전환</h2>
           <div class="u-list">${Object.keys(saved.users).map((id) => `<button type="button" class="u-pill${id === saved.currentUserId ? ' active' : ''}" data-uid="${esc(id)}">${esc(id)}</button>`).join('')}</div>
           <div><label class="f-lbl" for="new-uid">새 아이디 입력</label><input id="new-uid" class="f-inp" type="text" placeholder="새 아이디 입력" autocomplete="off" enterkeyhint="done"></div>
           <div class="m-acts"><button type="button" class="btn-no" data-close-btn>닫기</button><button type="submit" class="btn-ok">생성 / 전환</button></div></form></div>`;
       } else if (ov.type === 'reset') {
         modalEl.innerHTML = `<div class="modal-bg" data-backdrop><div class="modal-box"><h2 class="modal-title">${esc(saved.currentUserId)} 암기 기록 초기화</h2>
-          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>취소</button><button type="button" class="btn-del" data-do-reset>초기화</button></div></div></div>`;
+          <div class="m-acts"><button type="button" class="btn-no" data-close-btn>취소</button><button type="button" class="btn-ok-rose" data-do-reset>초기화하기</button></div></div></div>`;
       } else if (ov.type === 'img') {
         modalEl.innerHTML = `<div class="lightbox" data-backdrop><img src="${esc(ov.src)}" alt="${esc(ov.cap)}" data-zoom>${ov.cap ? `<div class="lightbox-cap">${esc(ov.cap)}</div>` : ''}</div>`;
       }
@@ -786,6 +1113,15 @@
       if (ui.route.view === 'master') return data.allItems.filter((x) => isMas(x.uid)).length;
       return getFiltered().length;
     };
+
+    appEl.addEventListener('submit', (e) => {
+      if (e.target.id === 'home-search-form') {
+        e.preventDefault();
+        const inp = document.getElementById('home-search-inp');
+        if (inp) inp.blur();
+        nav('search', { q: inp ? inp.value.trim() : '' });
+      }
+    });
 
     appEl.addEventListener('click', (e) => {
       const t = e.target, c = (s) => t.closest(s);
