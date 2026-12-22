@@ -71,24 +71,22 @@
     .brand-title {
       margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.025em; color: #fff; line-height: 1.3;
     }
-    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .meta-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
     .pill-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
-      transition: background .15s, border-color .15s;
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 32px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      transition: background .15s, border-color .15s; min-width: 0;
     }
     .pill-user {
       background: rgba(30,27,75,.72); color: #c7d2fe; border: 1px solid rgba(67,56,202,.65);
+      flex-shrink: 1;
     }
+    .pill-user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pill-user:active { background: rgba(49,46,129,.85); }
-    .pill-exam-btn {
-      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-    }
-    .pill-exam-btn:active { background: #334155; }
-    .dday-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .dday-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 32px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0;
     }
     .dday-1 { background: rgba(23,37,84,.65); color: #93c5fd; border: 1px solid rgba(30,64,175,.7); }
     .dday-2 { background: rgba(76,5,25,.65); color: #fda4af; border: 1px solid rgba(159,18,57,.7); }
@@ -867,18 +865,12 @@
 
           <div class="meta-row">
             <button type="button" class="pill-btn pill-user" data-ov="user">
-              <span>👤</span><span>${esc(saved.currentUserId)}</span>
+              <span>👤</span><span class="pill-user-name">${esc(saved.currentUserId)}</span>
             </button>
-            <button type="button" class="pill-btn pill-exam-btn" data-ov="exam">
-              <span>📅</span><span>시험일 설정</span>
-            </button>
-          </div>
-
-          <div class="dday-row">
-            <button type="button" class="dday-badge dday-1" data-ov="exam">
+            <button type="button" class="dday-badge dday-1" data-ov="exam1">
               <span>1차</span><span class="dday-val">${esc(formatDday(d.first))}</span>
             </button>
-            <button type="button" class="dday-badge dday-2" data-ov="exam">
+            <button type="button" class="dday-badge dday-2" data-ov="exam2">
               <span>2차</span><span class="dday-val">${esc(formatDday(d.second))}</span>
             </button>
           </div>
@@ -1110,10 +1102,11 @@
     function renderOverlay() {
       const ov = ui.overlay;
       if (!ov) { modalEl.innerHTML = ''; return; }
-      if (ov.type === 'exam') {
-        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="exam-form" class="modal-box"><h2 class="modal-title">📅 시험일 설정</h2>
-          <div><label class="f-lbl" for="e1">1차 시험일</label><input id="e1" class="f-inp" type="date" value="${esc(saved.examDates.first)}"></div>
-          <div><label class="f-lbl" for="e2">2차 시험일</label><input id="e2" class="f-inp" type="date" value="${esc(saved.examDates.second)}"></div>
+      if (ov.type === 'exam1' || ov.type === 'exam2') {
+        const isFirst = ov.type === 'exam1';
+        const curVal = isFirst ? saved.examDates.first : saved.examDates.second;
+        modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="exam-form" data-exam-key="${isFirst ? 'first' : 'second'}" class="modal-box"><h2 class="modal-title">📅 ${isFirst ? '1차' : '2차'} 시험일 설정</h2>
+          <div><label class="f-lbl" for="exam-date-inp">${isFirst ? '1차' : '2차'} 시험 날짜</label><input id="exam-date-inp" class="f-inp" type="date" value="${esc(curVal)}"></div>
           <div class="m-acts"><button type="button" class="btn-no" data-close-btn>취소</button><button type="submit" class="btn-ok-rose">저장</button></div></form></div>`;
       } else if (ov.type === 'user') {
         modalEl.innerHTML = `<div class="modal-bg" data-backdrop><form id="user-form" class="modal-box"><h2 class="modal-title">👤 개인 아이디 전환</h2>
@@ -1227,7 +1220,10 @@
       if (e.target.id === 'user-form') {
         applyNewUser();
       } else if (e.target.id === 'exam-form') {
-        saved.examDates = { first: document.getElementById('e1').value, second: document.getElementById('e2').value };
+        const key = e.target.dataset.examKey;
+        const val = document.getElementById('exam-date-inp')?.value || '';
+        if (key === 'first') saved.examDates.first = val;
+        else if (key === 'second') saved.examDates.second = val;
         persist();
         closeOv();
         render();
